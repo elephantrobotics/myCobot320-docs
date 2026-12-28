@@ -37,6 +37,22 @@ mc.send_angle(1, 40, 20)
 - **功能:** 获取 M5 版本的basic固件版本
 - **返回值：** `float` 固件版本
 
+#### 1.4 `get_error_information()`
+
+- **功能：** 获取机器人错误信息
+- **返回值：**
+  - `0`: 无错误信息
+  - `1 ~ 6`: 对应关节超出极限位置
+  - `16 ~ 19`: 碰撞保护
+  - `32`: 运动学逆解无解
+  - `33 ~ 34`: 直线运动无相邻解
+  - `-1`: 通信失败或未收到有效回复
+
+#### 1.5 `get_reboot_count()`
+
+- **功能:** 获取机器重启次数
+- **返回值：** `int` 重启次数
+
 ### 2. 机器人整体运行状态
 
 #### 2.1 `power_on()`
@@ -130,12 +146,13 @@ mc.send_angle(1, 40, 20)
   - 11: 伺服电机异常，当舵机异常时，无法控制机器运动，请查询舵机反馈接口get_servo_status，查看具体报错
   - 255: 未知错误
 
-#### 2.11 `focus_all servos()`
+#### 2.11 `focus_all_servos()`
 
 - **功能:** 所有舵机上电
 
 - **返回值:**
-  - `1`: complete
+  - `1`: 完成
+  - `-1`: 通信失败或未收到有效回复
 
 #### 2.12 `set_vision_mode()`
 
@@ -148,6 +165,13 @@ mc.send_angle(1, 40, 20)
 - **返回值:**
   - `1`: 完成
 
+#### 2.13 `wait(t)`
+
+- **功能：** 等待指定时间
+- **参数：**
+  - `t`：等待时间，单位秒
+- **返回值：** 无
+
 ### 3. MDI运行与操作
 
 #### 3.1 `get_angles()`
@@ -155,7 +179,26 @@ mc.send_angle(1, 40, 20)
 - **功能：** 获取所有关节的度数
 - **返回值**：`list`所有度数的浮点列表
 
-#### 3.2 `send_angle(id, degree, speed)`
+#### 3.2 `get_angles_plan()`
+
+- **功能：** 获取所有关节的规划角度
+- **返回值**：`list`所有度数的浮点列表
+
+#### 3.3 `get_radians()`
+
+- **功能：** 获取所有关节的弧度
+- **返回值**：`list` 所有弧度的浮点列表
+
+#### 3.4 `send_radians(radians, speed)`
+
+- **功能：** 将所有弧度发送到机械臂的所有关节
+- **参数：**
+  - `radians`：弧度列表（`List[float]`），长度 6
+  - `speed`：（`int`）1 ~ 100
+- **返回值：** 
+  - 1 - 完成
+
+#### 3.5 `send_angle(id, degree, speed)`
 
 - **功能：** 向机械臂发送一个关节度数
 - **参数：**
@@ -197,7 +240,7 @@ mc.send_angle(1, 40, 20)
 - **返回值：** 
   - 1 - 完成
 
-#### 3.3 `send_angles(angles, speed)`
+#### 3.6 `send_angles(angles, speed)`
 
 - **功能：** 将所有角度发送到机械臂的所有关节
 - **参数：**
@@ -206,12 +249,23 @@ mc.send_angle(1, 40, 20)
 - **返回值：** 
   - 1 - 完成
 
-#### 3.4 `get_coords()`
+#### 3.7 `go_home()`
+
+- **功能：** 控制机械臂回到零位
+- **返回值：**
+  - 1 - 完成
+
+#### 3.8 `get_coords()`
 
 - **功能：** 从基于基准的坐标系获取机械臂坐标
 - **返回值：** 坐标浮点列表：[x, y, z, rx, ry, rz]
 
-#### 3.5 `send_coord(id, coord, speed)`
+#### 3.9 `get_coords_plan()`
+
+- **功能：** 从基于基准的坐标系获取机械臂规划坐标
+- **返回值：** 坐标浮点列表：[x, y, z, rx, ry, rz]
+
+#### 3.10 `send_coord(id, coord, speed)`
 
 - **功能：** 向机械臂发送一个坐标
 - **参数：**
@@ -253,7 +307,7 @@ mc.send_angle(1, 40, 20)
 - **返回值：** 
   - 1 - 完成
 
-#### 3.6 `send_coords(coords, speed, mode)`
+#### 3.11 `send_coords(coords, speed, mode)`
 
 - **功能：**：发送整体坐标和姿态，将机械臂头部从原点移动到您指定的点
 - **参数：**
@@ -263,7 +317,7 @@ mc.send_angle(1, 40, 20)
 - **返回值：** 
   - 1 - 完成
 
-#### 3.7 `pause()`
+#### 3.12 `pause()`
 
 - **功能:** 控制指令暂停核心并停止所有运动指令
 - **返回值**:
@@ -271,7 +325,7 @@ mc.send_angle(1, 40, 20)
   - `0` - 没有停止
   - `-1` - 错误
 
-#### 3.8 `sync_send_angles(angles, speed, timeout=15)`
+#### 3.13 `sync_send_angles(angles, speed, timeout=15)`
 
 - **功能：** 同步状态下发送角度，到达目标点后返回
 - **参数：**
@@ -281,7 +335,7 @@ mc.send_angle(1, 40, 20)
 - **返回值：** 
   - 1 - 完成
 
-#### 3.9 `sync_send_coords(coords, speed, mode=0, timeout=15)`
+#### 3.14 `sync_send_coords(coords, speed, mode=0, timeout=15)`
 
 - **功能：** 同步状态下发送坐标，到达目标点后返回
 - **参数：**
@@ -292,13 +346,13 @@ mc.send_angle(1, 40, 20)
 - **返回值：** 
   - 1 - 完成
 
-#### 3.10 `get_angles_coords()`
+#### 3.15 `get_angles_coords()`
 
 - **功能：**获取关节角度和坐标
 
 - **返回值：**一个长度为12的列表，前六位为角度信息，后六位为坐标信息。
 
-#### 3.11 `is_paused()`
+#### 3.16 `is_paused()`
 
 - **功能:** 检查程序是否暂停移动命令
 - **返回值:**
@@ -306,13 +360,13 @@ mc.send_angle(1, 40, 20)
   - `0` - 没有暂停
   - `-1` - 错误
 
-#### 3.12 `resume()`
+#### 3.17 `resume()`
 
 - **功能:** 恢复机器人运动并完成上一个命令
 - **返回值：** 
   - 1 - 完成
 
-#### 3.13 `stop()`
+#### 3.18 `stop()`
 
 - **功能:** 停止机器人运动
 - **返回值**:
@@ -320,7 +374,7 @@ mc.send_angle(1, 40, 20)
   - `0` - 没有停止
   - `-1` - 错误
 
-#### 3.14 `is_in_position(data, flag)`
+#### 3.19 `is_in_position(data, flag)`
 
 - **功能** : 判断是否在某个位置。
 - **参数：**
@@ -333,7 +387,7 @@ mc.send_angle(1, 40, 20)
   - `0` - 未到达
   - `-1 ` - 错误
 
-#### 3.15 `is_moving()`
+#### 3.20 `is_moving()`
 
 - **功能:** 判断机器人是否运动
 - **返回值:**
@@ -341,14 +395,14 @@ mc.send_angle(1, 40, 20)
   - `0` 未运动
   - `-1` 错误
 
-#### 3.16 `angles_to_coords(angles)`
+#### 3.21 `angles_to_coords(angles)`
 
 - **功能** : 将角度转为坐标。
 - **参数：**
   - `angles`：`list` 所有角度的浮点列表。
 - **返回值**: `list` 所有坐标的浮点列表。
 
-#### 3.17 `solve_inv_kinematics(target_coords, current_angles)`
+#### 3.22 `solve_inv_kinematics(target_coords, current_angles)`
 
 - **功能** : 将坐标转为角度。
 - **参数：**
@@ -525,27 +579,29 @@ mc.send_angle(1, 40, 20)
   - `0`: 上电失败
   - `-1`: 错误
 
-#### 6.6 `set_servo_data(servo_id, data_id,  value, mode=None）`
+#### 6.6 `set_servo_data(servo_id, data_id, value, mode=None)`
 
 - **功能:** 设置舵机指定地址的数据参数
 - **参数**：
   - `servo_id`: (`int`) 关节 id 1 - 6
   - `data_id`: (`int`) 数据地址
   - `value`: (`int`) 0 - 4096
-  - `mode`: 0 - 表示值为一个字节（默认），1 - 1 表示值为两个字节。
+  - `mode`: 0 - 表示值为一个字节（默认），1 - 表示值为两个字节。
 - **返回值：** 
   - 1 - 完成
 
-#### 6.7 `get_servo_data(servo_id, data_id, mode=None）`
+#### 6.7 `get_servo_data(servo_id, data_id, mode=None)`
 
 - **功能：** 读取舵机指定地址的数据参数。
 - **参数**：
   - `servo_id`: (`int`) 关节id 1 - 6
   - `data_id`: (`int`) 数据地址
-  - `mode`: 0 - 表示值为一个字节（默认），1 - 1 表示值为两个字节。
-- **返回值：** 0 ~ 4096
+  - `mode`: 0 - 表示值为一个字节（默认），1 - 表示值为两个字节。
+- **返回值：**
+  - `0 ~ 4096`: 读取到的数据参数值
+  - `-1`: 错误
 
-#### 6.8 `joint_brake(joint_id）`
+#### 6.8 `joint_brake(joint_id)`
 
 - **功能：** 使关节在运动时停止，缓冲距离与现有速度正相关
 - **参数**：
@@ -585,6 +641,14 @@ mc.send_angle(1, 40, 20)
 
 - **功能**：获取关节温度
 - **返回值**： 一个列表，单位摄氏度
+
+#### 7.6 `set_void_compensate(mode)`
+
+- **功能：** 设置空隙补偿模式
+- **参数：**
+  - `mode`: (`int`) 0 - 关闭，1 - 开启
+- **返回值：**
+  - `1`: 完成
 
 ### 8. 机械臂末端IO控制
 
@@ -825,7 +889,22 @@ mc.send_angle(1, 40, 20)
   - `0` - 法兰（默认）
   - `1` - 工具
 
-### 14. utils（模块）
+### 14. GPIO
+
+#### 14.1 `gpio_init()`
+
+- **功能:** 初始化 GPIO 模块，设置 BCM 模式
+- **返回值：** 无
+
+#### 14.2 `gpio_output(pin, v)`
+
+- **功能:** 设置 GPIO 输出值
+- **参数：**
+  - `pin`: (`int`) 引脚编号
+  - `v`: (`int`) 0 - 低电平，1 - 高电平
+- **返回值：** 无
+
+### 15. utils（模块）
 
 该模块支持一些帮助方法，使用之前在文件开头输入代码导入模块：
 
@@ -833,21 +912,21 @@ mc.send_angle(1, 40, 20)
 from pymycobot import utils
 ```
 
-#### 14.1 `utils.get_port_list()`
+#### 15.1 `utils.get_port_list()`
 
 - **功能**: 获取当前所有串口号列表
 
 - **返回值:** 串口列表(`list`)
 
-#### 14.2 `utils.detect_port_of_basic()`
+#### 15.2 `utils.detect_port_of_basic()`
 
 - **功能**: 返回第一个检测到的 M5 Basic 的串口号。(只会返回一个串口号)
 
 - **返回值:** 返回检测到的端口号，如果没有监测到串口号则返回：None
 
-### 15. Pro 力控夹爪
+### 16. Pro 力控夹爪
 
-#### 15.1 `set_pro_gripper(address, value, gripper_id=14)`
+#### 16.1 `set_pro_gripper(address, value, gripper_id=14)`
 
 - **功能**：设置Pro力控夹爪参数，可以设置多种参数功能。具体请查看如下表格。
 - **参数**：
@@ -975,7 +1054,7 @@ from pymycobot import utils
 </table>
 
 
-#### 15.2 `get_pro_gripper(address, gripper_id=14)`
+#### 16.2 `get_pro_gripper(address, gripper_id=14)`
 
 - **功能**：获取Pro力控夹爪参数，可以获取多种参数功能。具体请查看如下表格。
 - **参数**：
@@ -1099,7 +1178,7 @@ from pymycobot import utils
   </tr>
 </table>
   
-#### 15.3 `set_pro_gripper_angle(gripper_angle, gripper_id=14)`
+#### 16.3 `set_pro_gripper_angle(gripper_angle, gripper_id=14)`
 
 - **功能**：设置力控夹爪角度。
 - **参数**：
@@ -1109,14 +1188,14 @@ from pymycobot import utils
   - 0 - 失败
   - 1 - 成功
   
-#### 15.4 `get_pro_gripper_angle(gripper_id=14)`
+#### 16.4 `get_pro_gripper_angle(gripper_id=14)`
 
 - **功能**：读取力控夹爪角度。
 - **参数**：
   - `gripper_id` (`int`): 夹爪ID，默认14，取值范围 1 ~ 254。
 - **返回值**：`int` 0 ~ 100
 
-#### 15.5 `set_pro_gripper_open(gripper_id=14)`
+#### 16.5 `set_pro_gripper_open(gripper_id=14)`
 
 - **功能**：打开力控夹爪。
 - **参数**：
@@ -1125,7 +1204,7 @@ from pymycobot import utils
   - 0 - 失败
   - 1 - 成功
 
-#### 15.6 `set_pro_gripper_close(gripper_id=14)`
+#### 16.6 `set_pro_gripper_close(gripper_id=14)`
 
 - **功能**：关闭力控夹爪。
 - **参数**：
@@ -1134,7 +1213,7 @@ from pymycobot import utils
   - 0 - 失败
   - 1 - 成功
 
-#### 15.7 `set_pro_gripper_calibration(gripper_id=14)`
+#### 16.7 `set_pro_gripper_calibration(gripper_id=14)`
 
 - **功能**：设置力控夹爪零位。（首次使用需要先设置零位）
 - **参数**：
@@ -1143,7 +1222,7 @@ from pymycobot import utils
   - 0 - 失败
   - 1 - 成功
 
-#### 15.8 `get_pro_gripper_status(gripper_id=14)`
+#### 16.8 `get_pro_gripper_status(gripper_id=14)`
 
 - **功能**：读取力控夹爪夹持状态。
 - **参数**：
@@ -1154,7 +1233,7 @@ from pymycobot import utils
   - `2` - 停止运动，检测到夹到物体。
   - `3` - 检测到夹到物体之后，物体掉落。
 
-#### 15.9 `set_pro_gripper_torque(torque_value, gripper_id=14)`
+#### 16.9 `set_pro_gripper_torque(torque_value, gripper_id=14)`
 
 - **功能**：设置力控夹爪扭矩。
 - **参数**：
@@ -1164,14 +1243,14 @@ from pymycobot import utils
   - 0 - 失败
   - 1 - 成功
 
-#### 15.10 `get_pro_gripper_torque(gripper_id=14)`
+#### 16.10 `get_pro_gripper_torque(gripper_id=14)`
 
 - **功能**：读取力控夹爪扭矩。
 - **参数**：
   - `gripper_id` (`int`): 夹爪ID，默认14，取值范围 1 ~ 254。
 - **返回值:** (`int`) 0 ~ 100
 
-#### 15.11`set_pro_gripper_speed(speed, gripper_id=14)`
+#### 16.11`set_pro_gripper_speed(speed, gripper_id=14)`
 
 - **功能**：设置力控夹爪速度。
 - **参数**：
@@ -1181,14 +1260,14 @@ from pymycobot import utils
   - 0 - 失败
   - 1 - 成功
 
-#### 15.12 `get_pro_gripper_default_speed(speed, gripper_id=14)`
+#### 16.12 `get_pro_gripper_speed(gripper_id=14)`
 
-- **功能**：读取力控夹爪默认速度。
+- **功能**：读取力控夹爪速度。
 - **参数**：
   - `gripper_id` (`int`): 夹爪ID，默认14，取值范围 1 ~ 254。
-- **返回值**：夹爪默认运动速度，范围 1 ~ 100。
+- **返回值**：夹爪运动速度，范围 1 ~ 100。
 
-#### 15.13 `set_pro_gripper_abs_angle(gripper_angle, gripper_id=14)`
+#### 16.13 `set_pro_gripper_abs_angle(gripper_angle, gripper_id=14)`
 
 - **功能**：设置力控夹爪绝对角度。
 - **参数**：
@@ -1198,7 +1277,7 @@ from pymycobot import utils
   - 0 - 失败
   - 1 - 成功
 
-#### 15.14 `set_pro_gripper_pause(gripper_id=14)`
+#### 16.14 `set_pro_gripper_pause(gripper_id=14)`
 
 - **功能**：暂停运动。
 - **参数**：
@@ -1207,7 +1286,7 @@ from pymycobot import utils
   - 0 - 失败
   - 1 - 成功
 
-#### 15.15 `set_pro_gripper_resume(gripper_id=14)`
+#### 16.15 `set_pro_gripper_resume(gripper_id=14)`
 
 - **功能**：运动恢复。
 - **参数**：
@@ -1216,7 +1295,7 @@ from pymycobot import utils
   - 0 - 失败
   - 1 - 成功
 
-#### 15.16 `set_pro_gripper_stop(gripper_id=14)`
+#### 16.16 `set_pro_gripper_stop(gripper_id=14)`
 
 - **功能**：停止运动。
 - **参数**：
@@ -1225,23 +1304,23 @@ from pymycobot import utils
   - 0 - 失败
   - 1 - 成功
 
-### 16. myGripper H100 三指夹爪
+### 17. myGripper H100 三指夹爪
 
-#### 16.1 `get_hand_firmware_major_version(gripper_id=14)`
+#### 17.1 `get_hand_firmware_major_version(gripper_id=14)`
 
 - **功能**：读取固件**主**版本号  
 - **参数**：
   - `gripper_id` (`int`) 夹爪 ID，默认值 14，范围 1 ~ 254  
 - **返回值**：主版本号（浮点数）
 
-#### 16.2 `get_hand_firmware_minor_version(gripper_id=14)`
+#### 17.2 `get_hand_firmware_minor_version(gripper_id=14)`
 
 - **功能**：读取固件**次**版本号  
 - **参数**：
   - `gripper_id` (`int`) 夹爪 ID，默认值 14，范围 1 ~ 254  
 - **返回值**：次版本号（整数）
 
-#### 16.3 `set_hand_gripper_id(id_value, gripper_id=14)`
+#### 17.3 `set_hand_gripper_id(id_value, gripper_id=14)`
 
 - **功能**：设置夹爪的 ID  
 - **参数**：
@@ -1251,14 +1330,14 @@ from pymycobot import utils
   - 0 - 失败  
   - 1 - 成功
 
-#### 16.4 `get_hand_gripper_id(gripper_id=14)`
+#### 17.4 `get_hand_gripper_id(gripper_id=14)`
 
 - **功能**：获取夹爪的 ID  
 - **参数**：
   - `gripper_id` (`int`) 1 ~ 254，默认14
 - **返回值**：夹爪 ID（整数）
 
-#### 16.5 `set_hand_gripper_angle(joint_id, gripper_angle, gripper_id=14)`
+#### 17.5 `set_hand_gripper_angle(joint_id, gripper_angle, gripper_id=14)`
 
 - **功能**：设置单个关节的角度  
 - **参数**：
@@ -1269,7 +1348,7 @@ from pymycobot import utils
   - 0 - 失败  
   - 1 - 成功
 
-#### 16.6 `get_hand_gripper_angle(joint_id, gripper_id=14)`
+#### 17.6 `get_hand_gripper_angle(joint_id, gripper_id=14)`
 
 - **功能**：读取单个关节的角度  
 - **参数**：
@@ -1277,7 +1356,7 @@ from pymycobot import utils
   - `gripper_id` (`int`) 1 ~ 254，默认14
 - **返回值**：`gripper_angle` (`int`) 0 ~ 100
 
-#### 16.7 `set_hand_gripper_angles(gripper_angles, speed, gripper_id=14)`
+#### 17.7 `set_hand_gripper_angles(gripper_angles, speed, gripper_id=14)`
 
 - **功能**：设置所有关节的角度  
 - **参数**：
@@ -1288,14 +1367,14 @@ from pymycobot import utils
   - 0 - 失败  
   - 1 - 成功
 
-#### 16.8 `get_hand_gripper_angles(gripper_id=14)`
+#### 17.8 `get_hand_gripper_angles(gripper_id=14)`
 
 - **功能**：读取所有关节的角度  
 - **参数**：
   - `gripper_id` (`int`) 1 ~ 254，默认14
 - **返回值**：6 个整数组成的列表，范围 0 ~ 100
 
-#### 16.9 `set_hand_gripper_torque(joint_id, torque_value, gripper_id=14)`
+#### 17.9 `set_hand_gripper_torque(joint_id, torque_value, gripper_id=14)`
 
 - **功能**：设置某关节的力矩  
 - **参数**：
@@ -1306,7 +1385,7 @@ from pymycobot import utils
   - 0 - 失败  
   - 1 - 成功
 
-#### 16.10 `get_hand_gripper_torque(joint_id, gripper_id=14)`
+#### 17.10 `get_hand_gripper_torque(joint_id, gripper_id=14)`
 
 - **功能**：获取某关节的力矩  
 - **参数**：
@@ -1314,7 +1393,7 @@ from pymycobot import utils
   - `gripper_id` (`int`) 1 ~ 254，默认14
 - **返回值**：`torque_value` (`int`) 0 ~ 100
 
-#### 16.11 `set_hand_gripper_calibrate(joint_id, gripper_id=14)`
+#### 17.11 `set_hand_gripper_calibrate(joint_id, gripper_id=14)`
 
 - **功能**：校准某个关节的零点位置  
 - **参数**：
@@ -1324,7 +1403,7 @@ from pymycobot import utils
   - 0 - 失败  
   - 1 - 成功
 
-#### 16.12 `get_hand_gripper_status(gripper_id=14)`
+#### 17.12 `get_hand_gripper_status(gripper_id=14)`
 
 - **功能**：获取夹爪夹持状态  
 - **参数**：
@@ -1335,7 +1414,7 @@ from pymycobot import utils
   - 2 - 停止，检测到夹持  
   - 3 - 夹持后物体掉落
 
-#### 16.13 `set_hand_gripper_enabled(flag, gripper_id=14)`
+#### 17.13 `set_hand_gripper_enabled(flag, gripper_id=14)`
 
 - **功能**：设置夹爪的使能状态  
 - **参数**：
@@ -1345,7 +1424,7 @@ from pymycobot import utils
   - 0 - 失败  
   - 1 - 成功
 
-#### 16.14 `set_hand_gripper_speed(joint_id, speed, gripper_id=14)`
+#### 17.14 `set_hand_gripper_speed(joint_id, speed, gripper_id=14)`
 
 - **功能**：设置某关节的移动速度  
 - **参数**：
@@ -1356,7 +1435,7 @@ from pymycobot import utils
   - 0 - 失败  
   - 1 - 成功
 
-#### 16.15 `get_hand_gripper_default_speed(joint_id, gripper_id=14)`
+#### 17.15 `get_hand_gripper_default_speed(joint_id, gripper_id=14)`
 
 - **功能**：读取某关节的默认速度  
 - **参数**：
@@ -1364,7 +1443,7 @@ from pymycobot import utils
   - `gripper_id` (`int`) 1 ~ 254，默认14
 - **返回值**：默认速度 (`int`) 1 ~ 100
 
-#### 16.16 `set_hand_gripper_p(joint_id, value, gripper_id=14)`
+#### 17.16 `set_hand_gripper_p(joint_id, value, gripper_id=14)`
 
 - **功能**：设置某关节的 P 值  
 - **参数**： 
@@ -1375,7 +1454,7 @@ from pymycobot import utils
   - 0 - 失败  
   - 1 - 成功
 
-#### 16.17 `get_hand_gripper_p(joint_id, gripper_id=14)`
+#### 17.17 `get_hand_gripper_p(joint_id, gripper_id=14)`
 
 - **功能**：读取某关节的 P 值  
 - **参数**： 
@@ -1383,7 +1462,7 @@ from pymycobot import utils
   - `gripper_id` (`int`) 1 ~ 254，默认14
 - **返回值**：`value` (`int`) 0 ~ 254
 
-#### 16.18 `set_hand_gripper_d(joint_id, value, gripper_id=14)`
+#### 17.18 `set_hand_gripper_d(joint_id, value, gripper_id=14)`
 
 - **功能**：设置某关节的 D 值  
 - **参数**：
@@ -1394,7 +1473,7 @@ from pymycobot import utils
   - 0 - 失败  
   - 1 - 成功
 
-#### 16.19 `get_hand_gripper_d(joint_id, gripper_id=14)`
+#### 17.19 `get_hand_gripper_d(joint_id, gripper_id=14)`
 
 - **功能**：读取某关节的 D 值  
 - **参数**：
@@ -1402,7 +1481,7 @@ from pymycobot import utils
   - `gripper_id` (`int`) 1 ~ 254，默认14
 - **返回值**：`value` (`int`) 0 ~ 254
 
-#### 16.20 `set_hand_gripper_i(joint_id, value, gripper_id=14)`
+#### 17.20 `set_hand_gripper_i(joint_id, value, gripper_id=14)`
 
 - **功能**：设置某关节的 I 值  
 - **参数**：
@@ -1413,7 +1492,7 @@ from pymycobot import utils
   - 0 - 失败  
   - 1 - 成功
 
-#### 16.21 `get_hand_gripper_i(joint_id, gripper_id=14)`
+#### 17.21 `get_hand_gripper_i(joint_id, gripper_id=14)`
 
 - **功能**：读取某关节的 I 值  
 - **参数**：
@@ -1421,7 +1500,7 @@ from pymycobot import utils
   - `gripper_id` (`int`) 1 ~ 254，默认14
 - **返回值**：`value` (`int`) 0 ~ 254
 
-#### 16.22 `set_hand_gripper_min_pressure(joint_id, value, gripper_id=14)`
+#### 17.22 `set_hand_gripper_min_pressure(joint_id, value, gripper_id=14)`
 
 - **功能**：设置某关节的最小启动力  
 - **参数**：
@@ -1432,7 +1511,7 @@ from pymycobot import utils
   - 0 - 失败  
   - 1 - 成功
 
-#### 16.23 `get_hand_gripper_min_pressure(joint_id, gripper_id=14)`
+#### 17.23 `get_hand_gripper_min_pressure(joint_id, gripper_id=14)`
 
 - **功能**：获取某关节的最小启动力  
 - **参数**：
@@ -1440,7 +1519,7 @@ from pymycobot import utils
   - `gripper_id` (`int`) 1 ~ 254，默认14
 - **返回值**：`value` (`int`) 0 ~ 254
 
-#### 16.24 `set_hand_gripper_clockwise(joint_id, value, gripper_id=14)`
+#### 17.24 `set_hand_gripper_clockwise(joint_id, value, gripper_id=14)`
 
 - **功能**：设置某关节的顺时针误差范围  
 - **参数**：
@@ -1451,7 +1530,7 @@ from pymycobot import utils
   - 0 - 失败  
   - 1 - 成功
 
-#### 16.25 `get_hand_gripper_clockwise(joint_id, gripper_id=14)`
+#### 17.25 `get_hand_gripper_clockwise(joint_id, gripper_id=14)`
 
 - **功能**：获取某关节的顺时针误差范围  
 - **参数**：
@@ -1459,7 +1538,7 @@ from pymycobot import utils
   - `gripper_id` (`int`) 1 ~ 254，默认14
 - **返回值**：`value` (`int`) 0 ~ 16
 
-#### 16.26 `set_hand_gripper_counterclockwise(joint_id, value, gripper_id=14)`
+#### 17.26 `set_hand_gripper_counterclockwise(joint_id, value, gripper_id=14)`
 
 - **功能**：设置某关节的逆时针误差范围  
 - **参数**：
@@ -1470,7 +1549,7 @@ from pymycobot import utils
   - 0 - 失败  
   - 1 - 成功
 
-#### 16.27 `get_hand_gripper_counterclockwise(joint_id, gripper_id=14)`
+#### 17.27 `get_hand_gripper_counterclockwise(joint_id, gripper_id=14)`
 
 - **功能**：获取某关节的逆时针误差范围  
 - **参数**：
@@ -1478,7 +1557,7 @@ from pymycobot import utils
   - `gripper_id` (`int`) 1 ~ 254，默认14
 - **返回值**：`value` (`int`) 0 ~ 16
 
-#### 16.28 `set_hand_gripper_pinch_action(pinch_pose, rank_mode, idle_flag=False, gripper_id=14)`
+#### 17.28 `set_hand_gripper_pinch_action(pinch_pose, rank_mode, idle_flag=False, gripper_id=14)`
 
 - **功能**：设置夹爪配合动作及速度  
 - **参数**： 
@@ -1495,7 +1574,7 @@ from pymycobot import utils
   - 0 - 失败  
   - 1 - 成功
 
-#### 16.29 `get_hand_gripper_type(gripper_id=14)`
+#### 17.29 `get_hand_gripper_type(gripper_id=14)`
 
 - **功能**：获取设备类型（左右手）  
 - **参数**：
