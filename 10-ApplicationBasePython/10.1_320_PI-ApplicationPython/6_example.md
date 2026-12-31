@@ -169,6 +169,7 @@ mc.send_coord(1, 100, 70)
 ## 6 控制机械臂左右摆动
 
 ```python
+from pymycobot.genre import Angle
 from pymycobot.mycobot320 import MyCobot320
 import time
 # 初始化一个MyCobot320对象
@@ -308,7 +309,6 @@ while num > 0:
     num -= 1
 
 # 获取夹爪的值
-print("gripper value:", mc.get_gripper_value())
 ```
 
 <video id="my-video" class="video-js" controls preload="auto" width="100%"

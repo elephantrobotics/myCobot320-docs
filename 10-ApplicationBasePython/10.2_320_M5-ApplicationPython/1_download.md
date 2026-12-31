@@ -1,6 +1,6 @@
 # Environment Building
 
-pymycobot 是一个和 myCobot 进行串口通讯的 Python 包，支持 Python2、Python3.5 及之后版本。
+pymycobot 是一个和 myCobot 进行串口通讯的 Python 包。本教程使用 Python 3。
 
 在使用 pymycobot 控制机械臂之前需要搭建 Python 环境，下面就对 Python 的下载安装做出详细说明。
 
@@ -147,32 +147,24 @@ PyCharm 安装完成之后进入该软件，创建第一个程序。
   - **Pi \ jetsonnano 版本**末端 Atom 烧录最新版的 atomMain，出厂默认已烧录，无需自行烧录。
 - pymycobot 安装。打开一个控制台终端(快捷键 Win+R,输入 cmd 进入终端)，输入以下命令：
 
-```python
-pip install pymycobot --upgrade --user
+```bat
+python -m pip install pymycobot --upgrade --user
 ```
 
   <img src="../../resources/10-ApplicationPython/pymycobotinstall.jpg" alt="7.1.1-7" style="zoom: 80%;" />
 
 - 源码安装。打开一个控制台终端(快捷键 Win+R,输入 cmd 进入终端)，输入以下命令即可安装：
 
-```python
-git clone https://github.com/elephantrobotics/pymycobot.git <your-path>
-#其中<your-path>填写你的安装地址，不填默认在当前路径
-
-cd <your-path>/pymycobot
-#进入到下载包的pymycobot文件夹
-
-#根据你的python版本运行下面其一命令
-# Install
- python2 setup.py install
-# or
- python3 setup.py install
+```bat
+git clone https://github.com/elephantrobotics/pymycobot.git
+cd pymycobot
+python -m pip install .
 ```
 
 - 更新 pymycobot
 
 ```bash
-pip install pymycobot --upgrade
+python -m pip install pymycobot --upgrade
 ```
 
 ## 4 Python 简单使用
@@ -241,7 +233,7 @@ while i > 0:
 运行样例文件:
 
 ```bash
-python3 demo.py
+python demo.py
 ```
 
 机械臂末端的蓝，红，绿灯交替循环点亮，点亮时间持续 2 秒，共 7 次。

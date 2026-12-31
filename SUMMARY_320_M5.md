@@ -79,7 +79,7 @@
 - [6 SDK 开发指南](6-SDKDevelopment/README_M5.md)
 
   - [6.1 基于 Python 开发使用](10-ApplicationBasePython/README.md)
-    - [1 环境配置](10-ApplicationBasePython/10.1_320_PI-ApplicationPython/1_download.md)
+    - [1 环境配置](10-ApplicationBasePython/10.2_320_M5-ApplicationPython/1_download.md)
     - [2 API 使用说明](10-ApplicationBasePython/10.2_320_M5-ApplicationPython/2_API.md)
     - [3 TCP/IP](10-ApplicationBasePython/10.2_320_M5-ApplicationPython/3_TCPIP.md)
     - [4 拖动示教](10-ApplicationBasePython/10.2_320_M5-ApplicationPython/4_drag.md)

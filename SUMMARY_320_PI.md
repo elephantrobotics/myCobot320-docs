@@ -1,7 +1,7 @@
 # Summary
 
 - [Introduction](README.md)
-- [1 产品介绍](1-ProductIntroduction/README_PI.md)
+- [1 产品介绍](1-ProductIntroduction/README_Pi.md)
   - [1.1 设计理念](1-ProductIntroduction/1.1-DesignPhilosophy.md)
   - [1.2 适用人群](1-ProductIntroduction/1.2-SuitableUsers.md)
   - [1.3 应用场景](1-ProductIntroduction/1.3-ApplicationScenario.md)

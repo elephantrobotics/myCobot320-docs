@@ -1,6 +1,6 @@
 # 环境配置
 
-pymycobot 是一个和 myCobot 进行串口通讯的 Python 包，支持 Python2、Python3.5 及之后版本。
+pymycobot 是一个和 myCobot 进行串口通讯的 Python 包。本教程使用 Python 3。
 
 在使用 pymycobot 控制机械臂之前需要搭建 Python 环境，下面就对 Python 的下载安装做出详细说明。
 
@@ -144,34 +144,26 @@ PyCharm 安装完成之后进入该软件，创建第一个程序。
   - **M5Stack 版本** 底部的 `Basic` 需要烧录 `minirobot`。烧录完成后选择 `Transponder` 功能（该功能用于接收转发底部 Basic 发送的指令，从而执行目标动作），点击 `Press A`，出现 `Atom：OK` 提示信息即为成功。此外，M5 版本末端 Atom 烧录最新版的 atomMain，出厂默认已烧录，无需自行烧录。
   - **Pi \ jetsonnano** 版本末端 Atom 烧录最新版的 atomMain，出厂默认已烧录，无需自行烧录。
 
-- pymycobot 安装。打开一个控制台终端(快捷键 `Win+R`,输入 `cmd` 进入终端)，输入以下命令：
+- pymycobot 安装。在树莓派终端中输入以下命令：
 
-  ```python
-  pip install pymycobot --upgrade --user
+  ```bash
+  python3 -m pip install pymycobot --upgrade --user
   ```
 
   <img src="../../resources/10-ApplicationPython/pymycobotinstall.jpg" alt="7.1.1-7" style="zoom: 80%;" />
 
-- 源码安装。打开一个控制台终端(快捷键 `Win+R`,输入 `cmd` 进入终端)，输入以下命令即可安装：
+- 源码安装。在树莓派终端中输入以下命令：
 
-  ```python
-  git clone https://github.com/elephantrobotics/pymycobot.git <your-path>
-  # 其中<your-path>填写你的安装地址，不填默认在当前路径
-
-  cd <your-path>/pymycobot
-  # 进入到下载包的pymycobot文件夹
-
-  # 根据你的python版本运行下面其一命令
-  # Install
-   python2 setup.py install
-  # or
-   python3 setup.py install
+  ```bash
+  git clone https://github.com/elephantrobotics/pymycobot.git
+  cd pymycobot
+  python3 -m pip install .
   ```
 
 - 更新 pymycobot
 
 ```bash
-pip install pymycobot --upgrade
+python3 -m pip install pymycobot --upgrade
 ```
 
 ## 4 导入 pymycobot

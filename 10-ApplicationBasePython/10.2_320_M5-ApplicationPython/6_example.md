@@ -371,7 +371,6 @@ while num > 0:
     num -= 1
 
 # 获取夹爪的值
-print("gripper value:", mc.get_gripper_value())
 ```
 
 <video id="my-video" class="video-js" controls preload="auto" width="100%"
