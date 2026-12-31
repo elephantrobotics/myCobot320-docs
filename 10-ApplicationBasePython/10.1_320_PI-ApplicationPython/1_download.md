@@ -72,7 +72,7 @@ import time
 
 # Initiate MyCobot320
 # Create object code here.
-mc = MyCobot("/dev/ttyAMA0", 115200)
+mc = MyCobot320("/dev/ttyAMA0", 115200)
 
 i = 7
 #loop 7 times

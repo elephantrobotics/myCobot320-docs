@@ -2,9 +2,9 @@
 
 [toc]
 
-## Python API usage instaructions
+## Python API guide
 
-API (Application Programming Interface), also known as Application Programming Interface functions, are predefined functions. When using the following function interfaces,Please install the latest version of pymycobot to prevent ID misalignment. please import our API library at the beginning by entering the following code, otherwise it will not run successfully:
+An API (Application Programming Interface) provides predefined functions. Install the latest version of pymycobot to avoid ID mismatches. Import the API library at the start of your program as shown below; the example will not run without it:
 
 ```python
 # Example
@@ -20,1583 +20,1212 @@ print(angles)
 mc.send_angle(1, 40, 20)
 ```
 
-### 1. System Status
+### 1. System status
 
 #### 1.1 `get_system_version()`
 
-- **function：** Get the machine master control version (pico firmware version)
-- **Return value：** Firmware version number
+- **Function:** Read the Pico firmware version.
+- **Returns:** `float` Pico firmware version.
 
 #### 1.2 `get_atom_version()`
 
-- **function：** Get the atom version on the machine end
-- **Return value：** Firmware version number
+- **Function:** Read the end-effector Atom firmware version.
+- **Returns:** `float` Atom firmware version.
 
-#### 1.3 `get_basic_version()`
+#### 1.3 `get_reboot_count()`
 
-- **function：** Get basic firmware version for M5 version
-- **Return value：** `float` firmware version
+- **Function:** Read the restart count since the firmware was flashed.
+- **Returns:** `int` Restart count.
 
-
-
-#### 1.4 `get_error_information()`
-- **function：** Obtaining robot error information
-- **Return value：**
-  - `0`: No error.
-  - `1 ~ 6`: Corresponding joint exceeds the limit position.
-  - `16 ~ 19`: Collision protection triggered.
-  - `32`: No inverse kinematics solution.
-  - `33 ~ 34`: Linear motion has no adjacent solution.
-
-#### 1.5 `get_reboot_count()`
-
-- **function:** Get the number of machine restarts
-- **Return value：** `int` Number of restarts
-
-### 2. Overall Status
+### 2. Robot status and control
 
 #### 2.1 `power_on()`
 
-- **function:** atom open communication (default open)
-- **Return value:**
-  - `1`: complete
+- **Function:** Power on the arm and enable communication with the Atom.
+- **Returns:** `1` — Powered on
 
 #### 2.2 `power_off()`
 
-- **function:** Power off of the robotic arm
-- **Return value:**
-  - `1`: complete
+- **Function:** Power off the arm.
+- **Returns:** `1` — Powered off
 
 #### 2.3 `is_power_on()`
 
-- **function:** judge whether robot arms is powered on or not
-
-- **Return value:**
-  - `1`: power on
-  - `0`: power off
-  - `-1`: error
+- **Function:** Check whether the arm is powered on.
+- **Returns:**
+  - `1` — Powered on
+  - `0` — Powered off
+  - `-1` — Error
 
 #### 2.4 `release_all_servos(data=None)`
 
-- **function:** release all robot arms
-  - Attentions：After the joint is disabled, it needs to be enabled to control within 1 second
-- **Parameters**：`data`（optional）：The way to relax the joints. The default is damping mode, and if the 'data' parameter is provided, it can be specified as non damping mode (1- Undamping).
-- **Return value:**
-  - `1`: complete
+- **Function:** Release all joints.
+- **Parameters:**
+  - `data(int | None)` (optional): Joint release mode. Damping is enabled by default; `1` disables it.
+- **Returns:** `1` — Released
 
-#### 2.5 `focus_servos(servo_id)`
+#### 2.5 `is_controller_connected()`
 
-- **function:** Power on designated servo
+- **Function:** Check whether communication with the Atom is established.
+- **Returns:**
+  - `1` — Connected
+  - `0` — Not connected
+  - `-1` — Error
 
-- **Parameters:** 
-  - `servo_id:` int, 1-6
-- **Return value:**
-  - `1`: complete
+#### 2.6 `get_error_information()`
 
-#### 2.6 `is_controller_connected()`
-
-- **function:** Wether connected with Atom
-
-- **Return value:**
-  - `1`: succeed
-  - `0`: failed
-  - `-1`: error data
+- **Function:** Read the arm's motion error.
+- **Returns:**
+  - `0` — No motion error
+  - `1`–`6` — The corresponding joint exceeded its limit
+  - `16`–`19` — Collision protection triggered
+  - `32` — No inverse kinematics solution
+  - `33`–`34` — No adjacent solution for linear motion
+  - `-1` — Read failed
 
 #### 2.7 `read_next_error()`
 
-- **function:** Robot Error Detection
+- **Function:** Read the communication and servo status of each joint.
+- **Returns:**
+  - `list` Status of the six joints.
+  - `0` — No fault
+  - `1` — Communication lost
+  - `2` — Unstable communication
+  - `3` — Servo fault
 
-- **Return value:** list len 6
-  - `0`: No abnormality
-  - `1`: Communication disconnected
-  - `2`: Unstable communication
-  - `3`: Servo abnormality
-  
 #### 2.8 `get_fresh_mode()`
 
-- **function:** Query sports mode
+- **Function:** Read the motion mode.
+- **Returns:**
+  - `0` — Interpolation mode
+  - `1` — Refresh mode
 
-- **Return value:** 
-  - `0`: Interpolation mode
-  - `1`: Refresh mode
+#### 2.9 `set_fresh_mode(mode)`
 
-#### 2.9 `set_fresh_mode()`
-
-- **function:** Set command refresh mode
-  
+- **Function:** Set the command execution mode.
 - **Parameters:**
-  - `1`: Always execute the latest command first.
-  - `0`: Execute instructions sequentially in the form of a queue.
+  - `mode(int)`: `0` executes commands in queue order; `1` prioritizes the latest command.
+- **Returns:** `1` — Completed
 
 #### 2.10 `get_robot_status()`
 
-- **Function:** Get the robot self-check status to see if important parameters are normal.
+- **Function:** Read the robot's self-test status.
+- **Returns:**
+  - `list` Self-test results in joint order. Each entry is `0` (no fault) or a list of fault codes.
 
-- **Abnormal description:**
-  - 0: Communication abnormality, please check whether the line, servo firmware version is normal, whether the power is plugged in, whether the firmware is burned correctly, whether the baud rate is correct, etc.
-  - 1: The servo motor model is wrong and the motor needs to be replaced
-  - 2: The servo motor firmware version is low and needs to be upgraded using FD
-  - 3: The servo motor p value is abnormal, the default is 32, this abnormality will be automatically restored
-  - 4: The servo motor D value is abnormal, the default is 8, this abnormality will be automatically restored
-  - 5: The servo motor I value is abnormal, the default is 0, this abnormality will be automatically restored
-  - 6: The servo motor clockwise insensitive zone parameter is abnormal, the default is 3, this abnormality will be automatically restored
-  - 7: The servo motor counterclockwise insensitive zone parameter is abnormal, the default is 3, this abnormality will be automatically restored
-  - 8: The servo motor phase is abnormal, this abnormality will be automatically restored
-  - 9: The servo motor return delay is abnormal, the default is 0, this abnormality will be automatically restored
-  - 10: The servo motor minimum starting force is abnormal, the default is 0, this abnormality will be automatically restored
-  - 11: The servo motor is abnormal. When the servo is abnormal, the machine cannot be controlled. Please query the servo feedback interface get_servo_status to check the specific error.
-  - 255: Unknown error
+| Fault code | Meaning |
+| ---: | --- |
+| 0 | Communication fault |
+| 1 | Incorrect servo model |
+| 2 | Servo firmware version too low |
+| 3 | Invalid P parameter |
+| 4 | Invalid D parameter |
+| 5 | Invalid I parameter |
+| 6 | Invalid clockwise deadband parameter |
+| 7 | Invalid counterclockwise deadband parameter |
+| 8 | Phase fault |
+| 9 | Invalid return delay |
+| 10 | Invalid minimum starting force |
+| 11 | Servo fault |
 
 #### 2.11 `focus_all_servos()`
 
-- **Function:** All servos are powered on
+- **Function:** Power on all servos.
+- **Returns:** `1` — Completed
 
-- **Return value:**
-  - `1`: complete
+#### 2.12 `set_vision_mode(flag)`
 
-#### 2.12 `set_vision_mode()`
-
-- **Function:** Set the vision tracking mode, limit the attitude flip of send_coords in refresh mode. (Applicable only to vision tracking function)
-
-- **Parameter:**
-  - `1`: open
-  - `0`: close
-
-- **Return value:**
-  - `1`: complete
-
-#### 2.13 `wait(t)`
-
-- **function:** Wait for the specified time
+- **Function:** Set vision tracking mode. When enabled, it limits orientation flips during `send_coords` in refresh mode.
 - **Parameters:**
-  - `t`: waiting time, unit: seconds
-- **Return value:** None
+  - `flag(int)`: `0` disables it; `1` enables it.
+- **Returns:** `1` — Completed
 
-### 3.MDI Mode and Operation
+### 3. MDI operation and control
 
 #### 3.1 `get_angles()`
 
-- **function:** get the degree of all joints
-- **Return value**: `list  `a float list of all degree
+- **Function:** Read the current angle of each joint.
+- **Returns:** `list` Angles of the six joints, in degrees.
 
-#### 3.2 `get_angles_plan()`
+#### 3.2 `send_angle(id, degree, speed)`
 
-- **function:** Get the planned angles of all joints
-- **Return value**: `list` a float list of all degree
-
-#### 3.3 `get_radians()`
-
-- **function:** Get the radians of all joints
-- **Return value**: `list` a float list of all radians
-
-#### 3.4 `send_radians(radians, speed)`
-
-- **function:** Send all radians to all joints of the robotic arm
+- **Function:** Send a target angle to one joint.
 - **Parameters:**
-  - `radians`: a list of radian values (`List[float]`), length 6
-  - `speed`: (`int`) 1 ~ 100
-- **Return value:**
-  - `1`: complete
+  - `id(int)`: Joint ID from 1 to 6.
+  - `degree(int | float)`: Target angle; see the table below for limits.
+  - `speed(int)`: Motion speed from 1 to 100.
 
-#### 3.5 `send_angle(id, degree, speed)`
+  | Joint | Range |
+  | --- | --- |
+  | J1, J5 | -168 to 168° |
+  | J2 | -135 to 135° |
+  | J3, J4 | -145 to 145° |
+  | J6 | -180 to 180° |
+- **Returns:** `1` — Completed
 
-- **function:** send one degree of joint to robot arm
+#### 3.3 `send_angles(angles, speed)`
+
+- **Function:** Send target angles for all six joints.
 - **Parameters:**
-  - `id`: Joint id, range int 1-6
-  - `degree`: degree value(`float`)
-  
-<table>
-  <tr>
-    <th>Joint Id</th>
-    <th>Range</th>
-  </tr>
-  <tr>
-    <td style="text-align: center;">1</td>
-    <td>-168 ~ 168</td>
-  </tr>
-  <tr>
-    <td style="text-align: center;">2</td>
-    <td>-135 ~ 135</td>
-  </tr>
-  <tr>
-    <td style="text-align: center;">3</td>
-    <td>-145 ~ 145</td>
-  </tr>
-  <tr>
-    <td style="text-align: center;">4</td>
-    <td>-148 ~ 148</td>
-  </tr>
-  <tr>
-    <td style="text-align: center;">5</td>
-    <td>-168 ~ 168</td>
-  </tr>
-  <tr>
-    <td style="text-align: center;">6</td>
-    <td>-180 ~ 180</td>
-  </tr>
-</table>
+  - `angles(list)`: Target angles for the six joints, in degrees.
+  - `speed(int)`: Motion speed from 1 to 100.
+- **Returns:** `1` — Completed
 
-  - `speed`：the speed and range of the robotic arm's movement 1~100
-- **Return value:**
-  - `1`: complete
+#### 3.4 `get_radians()`
 
-#### 3.6 `send_angles(angles, speed)`
+- **Function:** Read the current angles of all six joints in radians.
+- **Returns:** `list` Angles in radians for joints 1 through 6, rounded to three decimal places.
 
-- **function：** Send all angles to all joints of the robotic arm
+#### 3.5 `send_radians(radians, speed)`
+
+- **Function:** Send target angles in radians for all six joints.
 - **Parameters:**
-  - `angles`: a list of degree value(`List[float]`), length 6
-  - `speed`: (`int`) 1 ~ 100
-- **Return value:**
-  - `1`: complete
+  - `radians(list)`: Target angles in radians for joints 1 through 6, in order.
+  - `speed(int)`: Motion speed from 1 to 100.
+- **Returns:** `1` — Completed
 
-#### 3.7 `go_home()`
+#### 3.6 `go_home()`
 
-- **function:** Control the robotic arm to return to the zero position
-- **Return value:**
-  - `1`: complete
+- **Function:** Move all six joints to 0° at speed 10.
+- **Returns:** `1` — Completed
 
-#### 3.8 `get_coords()`
+#### 3.7 `get_coords(angles=None)`
 
-- **function:** Obtain robot arm coordinates from a base based coordinate system
-- **Return value:** a float list of coord:[x, y, z, rx, ry, rz]
-
-#### 3.9 `get_coords_plan()`
-
-- **function:** Get the planned coordinates of the robot arm from a base based coordinate system
-- **Return value:** a float list of coord:[x, y, z, rx, ry, rz]
-
-#### 3.10 `send_coord(id, coord, speed)`
-
-- **function:** send one coord to robot arm
+- **Function:** Read the arm's coordinates in the base frame.
 - **Parameters:**
-  - `id`:send one coord to robot arm, 1-6 corresponds to [x, y, z, rx, ry, rz]
-  - `coord`: coord value(`float`)
-  
-<table>
-  <tr>
-    <th>Coord Id</th>
-    <th>Range</th>
-  </tr>
-  <tr>
-    <td style="text-align: center;">x</td>
-    <td>-350 ~ 350</td>
-  </tr>
-  <tr>
-    <td style="text-align: center;">y</td>
-    <td>-350 ~ 350</td>
-  </tr>
-  <tr>
-    <td style="text-align: center;">z</td>
-    <td>-41 ~ 523.9</td>
-  </tr>
-  <tr>
-    <td style="text-align: center;">rx</td>
-    <td>-180 ~ 180</td>
-  </tr>
-  <tr>
-    <td style="text-align: center;">ry</td>
-    <td>-180 ~ 180</td>
-  </tr>
-  <tr>
-    <td style="text-align: center;">rz</td>
-    <td>-180 ~ 180</td>
-  </tr>
-</table>
+  - `angles(list | None)` (optional): Six joint angles. Omit to read the current coordinates.
+- **Returns:** `list` Coordinates [x, y, z, rx, ry, rz]: the first three in millimeters and the last three in degrees.
 
-  - `speed`: (`int`) 1-100
-- **Return value:**
-  - `1`: complete
+#### 3.8 `send_coord(id, coord, speed)`
 
-#### 3.11 `send_coords(coords, speed, mode)`
-
-- **function:**: Send overall coordinates and posture to move the head of the robotic arm from its original point to your specified point
+- **Function:** Send a target value for one coordinate axis.
 - **Parameters:**
-  - coords: ： a list of coords value `[x,y,z,rx,ry,rz]`,length6
-  - speed`(int)`: 1 ~ 100
-  - mode: `(int)` 0 - angluar, 1 - linear
-- **Return value:**
-  - `1`: complete
+  - `id(int)`: Coordinate ID: 1 through 6 correspond to x, y, z, rx, ry, and rz, respectively.
+  - `coord(int | float)`: Target coordinate; see the table below for limits.
+  - `speed(int)`: Motion speed from 1 to 100.
 
-#### 3.12 `pause()`
+  | Axis | Range |
+  | --- | --- |
+  | x, y | -350 to 350 mm |
+  | z | -41 to 523.9 mm |
+  | rx, ry, rz | -180 to 180° |
+- **Returns:** `1` — Completed
 
-- **function:** Control the instruction to pause the core and stop all movement instructions
-- **Return value**:
-  - `1` - stopped
-  - `0` - not stop
-  - `-1` - error
+#### 3.9 `send_coords(coords, speed, mode=None)`
 
-#### 3.13 `sync_send_angles(angles, speed, timeout=15)`
-
-- **function：** Send the angle in synchronous state and return when the target point is reached
+- **Function:** Send a target position and orientation.
 - **Parameters:**
-  - `angles`: a list of degree value(`List[float]`), length 6
-  - `speed`: (`int`) 1 ~ 100
-  - `timeout`: default 15 s
-- **Return value:**
-  - `1`: complete
+  - `coords(list)`: Coordinates [x, y, z, rx, ry, rz]: the first three in millimeters and the last three in degrees.
+  - `speed(int)`: Motion speed from 1 to 100.
+  - `mode(int | None)`: `0` selects nonlinear motion; `1` selects linear motion. Defaults to `None`.
+- **Returns:** `1` — Completed
 
-#### 3.14 `sync_send_coords(coords, speed, mode=0, timeout=15)`
+#### 3.10 `get_angles_plan()`
 
-- **function：** Send the coord in synchronous state and return when the target point is reached
+- **Function:** Read the planned joint angles.
+- **Returns:** `list` Planned angles of the six joints, in degrees.
+
+#### 3.11 `get_coords_plan()`
+
+- **Function:** Read the planned coordinates in the base frame.
+- **Returns:** `list` Coordinates [x, y, z, rx, ry, rz]: the first three in millimeters and the last three in degrees.
+
+#### 3.12 `wait(t)`
+
+- **Function:** Wait for the specified duration.
 - **Parameters:**
-  - `coords`: a list of coord value(`List[float]`), length 6
-  - `speed`: (`int`) 1 ~ 100
-  - `mode`: (`int`) 0 - angular（default）, 1 - linear
-  - `timeout`: default 15 s
-- **Return value:**
-  - `1`: complete
+  - `t(int | float)`: Time to wait, in seconds; must be greater than or equal to 0.
+- **Returns:** The current robot arm instance
 
-#### 3.15 `get_angles_coords()`
+#### 3.13 `pause()`
 
-- **function：** Get joint angles and coordinates
+- **Function:** Pause arm motion.
+- **Returns:**
+  - `1` — Stopped
+  - `0` — Not stopped
+  - `-1` — Error
 
-- **Return value:** A list with a length of 12. The first six digits are angle information, and the last six digits are coordinate information. 
+#### 3.14 `sync_send_angles(degrees, speed, timeout=15)`
 
-#### 3.16 `is_paused()`
-
-- **function:** Check if the program has paused the move command
-- **Return value:**
-  - `1` - paused
-  - `0` - not paused
-  - `-1` - error
-
-#### 3.17 `resume()`
-
-- **function:** resume the robot movement and complete the previous command
-- **Return value:**
-  - `1`: complete
-
-#### 3.18 `stop()`
-
-- **function:** stop all movements of robot
-- **Return value**:
-  - `1` - stopped
-  - `0` - not stop
-  - `-1` - error
-
-#### 3.19 `is_in_position(data, flag)`
-
-- **function** : judge whether in the position.
+- **Function:** Send target joint angles and wait until the arm reaches them or the timeout expires.
 - **Parameters:**
-  - data: Provide a set of data that can be angles or coordinate values. If the input angle length range is 6, and if the input coordinate value length range is 6
-  - flag data type (value range 0 or 1)
-    - `0`: angle
-    - `1`: coord
-- **Return value**:
-  - `1` - true
-  - `0` - false
-  - `-1 ` - error
+  - `degrees(list)`: Target angles for the six joints, in degrees.
+  - `speed(int)`: Motion speed from 1 to 100.
+  - `timeout(int | float)`: Time to wait, in seconds. Defaults to 15.
+- **Returns:** `1` — Wait ended
 
-#### 3.20 `is_moving()`
+#### 3.15 `sync_send_coords(coords, speed, mode=0, timeout=15)`
 
-- **function:** judge whether the robot is moving
-- **Return value:**
-  - `1` moving
-  - `0` not moving
-  - `-1` error
-
-#### 3.21 `angles_to_coords(angles)`
-
-- **Function** : Convert angles to coordinates.
+- **Function:** Send a target position and orientation and wait until the arm reaches them or the timeout expires.
 - **Parameters:**
-  - `angles`: `list` List of floating points for all angles.
-- **Return value**: `list` List of floating points for all coordinates.
+  - `coords(list)`: Coordinates [x, y, z, rx, ry, rz]: the first three in millimeters and the last three in degrees.
+  - `speed(int)`: Motion speed from 1 to 100.
+  - `mode(int)`: Motion mode: `0` for nonlinear motion, `1` for linear motion.
+  - `timeout(int | float)`: Time to wait, in seconds. Defaults to 15.
+- **Returns:** `1` — Wait ended
 
-#### 3.22 `solve_inv_kinematics(target_coords, current_angles)`
+#### 3.16 `get_angles_coords()`
 
-- **Function** : Convert coordinates to angles.
+- **Function:** Read the current joint angles and coordinates.
+- **Returns:** `list` 12 values: the six joint angles (degrees), followed by `x, y, z` (millimeters) and `rx, ry, rz` (degrees).
+
+#### 3.17 `is_paused()`
+
+- **Function:** Check whether the arm is paused.
+- **Returns:**
+  - `1` — Paused
+  - `0` — Not paused
+  - `-1` — Error
+
+#### 3.18 `resume()`
+
+- **Function:** Resume arm motion.
+- **Returns:** `1` — Completed
+
+#### 3.19 `stop()`
+
+- **Function:** Stop arm motion.
+- **Returns:**
+  - `1` — Stopped
+  - `0` — Not stopped
+  - `-1` — Error
+
+#### 3.20 `is_in_position(data, id=0)`
+
+- **Function:** Check whether the arm has reached its target.
 - **Parameters:**
-  - `target_coords`: `list` List of floating points for all coordinates.
-  - `current_angles`: `list` List of floating points for all angles, current angles of the robot
-- **Return value**: `list` List of floating points for all angles.
+  - `data(list)`: Six joint angles or six coordinate values.
+  - `id(int)`: `0` for joint angles (default), `1` for coordinates.
+- **Returns:**
+  - `1` — At target
+  - `0` — Not at target
+  - `-1` — Error
 
-### 4. JOG Mode and Operation
+#### 3.21 `is_moving()`
+
+- **Function:** Check whether the arm is moving.
+- **Returns:**
+  - `1` — Moving
+  - `0` — Stationary
+  - `-1` — Error
+
+#### 3.22 `angles_to_coords(angles)`
+
+- **Function:** Convert joint angles to coordinates.
+- **Parameters:**
+  - `angles(list)`: Angles of the six joints, in degrees.
+- **Returns:** `list` Coordinates [x, y, z, rx, ry, rz]: the first three in millimeters and the last three in degrees.
+
+#### 3.23 `solve_inv_kinematics(target_coords, current_angles)`
+
+- **Function:** Calculate the joint angles for a target pose.
+- **Parameters:**
+  - `target_coords(list)`: Coordinates [x, y, z, rx, ry, rz]: the first three in millimeters and the last three in degrees.
+  - `current_angles(list)`: Current angles of the six joints, in degrees.
+- **Returns:**
+  - `list` The six calculated joint angles.
+  - `str` Returns `No solution for conversion` if no solution exists.
+  - `-1` — Read failed
+
+### 4. Jog and encoder control
 
 #### 4.1 `jog_angle(joint_id, direction, speed)`
 
-- **function:** jog control angle
-- **Parameters**:
-  - `joint_id`: Represents the joints of the robotic arm, represented by joint IDs ranging from 1 to 6
-  - `direction(int)`: To control the direction of movement of the robotic arm, input `0` as negative value movement and input `1` as positive value movement
-  - `speed`: 1 ~ 100
-- **Return value:**
-  - `1`: complete
+- **Function:** Jog one joint.
+- **Parameters:**
+  - `joint_id(int)`: Joint ID from 1 to 6.
+  - `direction(int)`: `0` for the negative direction, `1` for the positive direction.
+  - `speed(int)`: Motion speed from 1 to 100.
+- **Returns:** `1` — Completed
 
 #### 4.2 `jog_coord(coord_id, direction, speed)`
 
-- **function:** jog control coord.
+- **Function:** Jog along one coordinate axis.
 - **Parameters:**
-  - `coord_id`: (`int`) Coordinate range of the robotic arm: 1~6
-  - `direction`: (`int`) To control the direction of machine arm movement, `0` - negative value movement, `1` - positive value movement
-  - `speed`: 1 ~ 100
-- **Return value:**
-  - `1`: complete
+  - `coord_id(int)`: Coordinate ID from 1 to 6.
+  - `direction(int)`: `0` for the negative direction, `1` for the positive direction.
+  - `speed(int)`: Motion speed from 1 to 100.
+- **Returns:** `1` — Completed
 
 #### 4.3 `jog_rpy(end_direction, direction, speed)`
 
-- **function:** Rotate the end around a fixed axis in the base coordinate system
+- **Function:** Rotate the end effector about a fixed axis of the base frame.
 - **Parameters:**
-  - `end_direction`: (`int`) Roll, Pitch, Yaw (1-3)
-  - `direction`: (`int`) To control the direction of machine arm movement, `1` - forward rotation, `0` - reverse rotation
-  - `speed`: (`int`) 1 ~ 100
-- **Return value:**
-  - `1`: complete
+  - `end_direction(int)`: `1` through `3` select roll, pitch, and yaw, respectively.
+  - `direction(int)`: `0` for reverse rotation, `1` for forward rotation.
+  - `speed(int)`: Motion speed from 1 to 100.
+- **Returns:** `1` — Completed
 
 #### 4.4 `jog_increment_angle(joint_id, increment, speed)`
 
-- **Function**: Angle stepping, single joint angle increment control
-- **Parameter**:
-  - `joint_id`: 1-6
-  - `increment`: Incremental movement based on the current position angle
-  - `speed`: 1~100
-- **Return value:**
-  - `1`: Completed
+- **Function:** Move one joint by an angular increment.
+- **Parameters:**
+  - `joint_id(int)`: Joint ID from 1 to 6.
+  - `increment(int | float)`: Angular increment, in degrees.
+  - `speed(int)`: Motion speed from 1 to 100.
+- **Returns:** `1` — Completed
 
 #### 4.5 `jog_increment_coord(id, increment, speed)`
 
-- **Function**: Coordinate stepping, single coordinate increment control
-- **Parameter**:
-  - `id`: Coordinate axis 1-6
-  - `increment`: Incremental movement based on the current position coordinate
-  - `speed`: 1~100
-- **Return value:**
-  - `1`: Completed
+- **Function:** Move along one axis by a coordinate increment.
+- **Parameters:**
+  - `id(int)`: Coordinate ID from 1 to 6.
+  - `increment(int | float)`: Coordinate increment.
+  - `speed(int)`: Motion speed from 1 to 100.
+- **Returns:** `1` — Completed
 
 #### 4.6 `set_encoder(joint_id, encoder, speed)`
 
-- **function**: Set a single joint rotation to the specified potential value
-
-- **Parameters**
-
-  - `joint_id`: (`int`) 1-6
-  - `encoder`: 0 ~ 4096
-  - `speed`: 1 ~ 100
-- **Return value:**
-  - `1`: complete
+- **Function:** Set the target encoder value for one joint.
+- **Parameters:**
+  - `joint_id(int)`: Joint ID from 1 to 6.
+  - `encoder(int)`: Joint encoder value from 0 to 4096.
+  - `speed(int)`: Motion speed from 1 to 100.
 
 #### 4.7 `get_encoder(joint_id)`
 
-- **function**: Set a single joint rotation to the specified potential value
+- **Function:** Read the encoder value of one joint.
+- **Parameters:**
+  - `joint_id(int)`: Joint ID from 1 to 6.
+- **Returns:** `int` Joint encoder value.
 
-- **Parameters**
+#### 4.8 `set_encoders(encoders, sp)`
 
-  - `joint_id`: (`int`) 1-6
-
-- **Return value:** (`int`) Joint potential value
-
-#### 4.8 `set_encoders(encoders, speed)`
-
-- **function**: Set the six joints of the manipulator to execute synchronously to the specified position.
-
-- **Parameters**
-
-  - `joint_id`: (`int`) 1-6
-  - `encoder`: 0 ~ 4096
-  - `speed`: 1 ~ 100
-- **Return value:**
-  - `1`: complete
+- **Function:** Set target encoder values for all six joints.
+- **Parameters:**
+  - `encoders(list)`: Encoder values for the six joints, each from 0 to 4096.
+  - `sp(int)`: Motion speed from 1 to 100.
 
 #### 4.9 `get_encoders()`
 
-- **function**: Get the six joints of the manipulator.
+- **Function:** Read the encoder values of all six joints.
+- **Returns:** `list` Encoder values of the six joints.
 
-- **Return value:** (`list`) the list of encoders
-
-### 5. Running status and Settings
+### 5. Operating status and settings
 
 #### 5.1 `get_joint_min_angle(joint_id)`
 
-- **function:** Gets the minimum movement angle of the specified joint
+- **Function:** Read the lower angular limit of one joint.
 - **Parameters:**
-  - ` joint_id` : Enter joint ID (range 1-6)
-- **Return value**：`float` Angle value
+  - `joint_id(int)`: Joint ID from 1 to 6.
+- **Returns:** `float` Minimum angle, in degrees.
 
 #### 5.2 `get_joint_max_angle(joint_id)`
 
-- **function:** Gets the maximum movement angle of the specified joint
+- **Function:** Read the upper angular limit of one joint.
 - **Parameters:**
-  - ` joint_id` : Enter joint ID (range 1-6)
-- **Return value:** `float` Angle value
+  - `joint_id(int)`: Joint ID from 1 to 6.
+- **Returns:** `float` Maximum angle, in degrees.
 
 #### 5.3 `set_joint_min(id, angle)`
 
-- **function:** Set minimum joint angle limit
+- **Function:** Set the lower angular limit of one joint.
 - **Parameters:**
-  - `id` : Enter joint ID (range 1-6)
-  - `angle`: Refer to the limit information of the corresponding joint in the [send_angle()](#35-send_angleid-degree-speed) interface, which must not be less than the minimum value
-- **Return value:**
-  - `1`: complete
+  - `id(int)`: Joint ID from 1 to 6.
+  - `angle(int)`: Minimum angle, in degrees, within the joint's motion range.
+- **Returns:** `1` — Completed
 
 #### 5.4 `set_joint_max(id, angle)`
 
-- **function:** Set maximum joint angle limit
+- **Function:** Set the upper angular limit of one joint.
 - **Parameters:**
-  - `id` : Enter joint ID (range 1-6)
-  - `angle`: Refer to the limit information of the corresponding joint in the [send_angle()](#35-send_angleid-degree-speed) interface, which must not be greater than the maximum value
-- **Return value:**
-  - `1`: complete
-  
-### 6. Joint motor control
+  - `id(int)`: Joint ID from 1 to 6.
+  - `angle(int)`: Maximum angle, in degrees, within the joint's motion range.
+- **Returns:** `1` — Completed
+
+### 6. Joint servo control
 
 #### 6.1 `is_servo_enable(servo_id)`
 
-- **function:** Detecting joint connection status
-- **Parameters:** `servo id` 1-6
-- **Return value:**
-  - `1`: Connection successful
-  - `0`: not connected
-  - `-1`: error
+- **Function:** Check the connection status of one servo.
+- **Parameters:**
+  - `servo_id(int)`: Servo ID from 1 to 6.
+- **Returns:**
+  - `1` — Connected
+  - `0` — Not connected
+  - `-1` — Error
 
 #### 6.2 `is_all_servo_enable()`
 
-- **function:** Detect the status of all joint connections
-- **Return value:**
-  - `1`: Connection successful
-  - `0`: not connected
-  - `-1`: error
+- **Function:** Check the connection status of all servos.
+- **Returns:**
+  - `1` — All connected
+  - `0` — Not all connected
+  - `-1` — Error
 
 #### 6.3 `set_servo_calibration(servo_id)`
 
-- **function:** The current position of the calibration joint actuator is the angle zero point
-- **Parameters**:
-  - `servo_id`: 1 - 6
-- **Return value:**
-  - `1`: complete
+- **Function:** Calibrate the current position of one joint as zero degrees, corresponding to encoder value 2048.
+- **Parameters:**
+  - `servo_id(int)`: Servo ID from 1 to 6.
+- **Returns:** `1` — Completed
 
-#### 6.4 `release_servo(servo_id)`
+#### 6.4 `release_servo(servo_id, mode=None)`
 
-- **function:** Set the specified joint torque output to turn off
-- **Parameters**:
-  - `servo_id`: 1 ~ 6
-- **Return value:**
-  - `1`: release successful
-  - `0`: release failed
-  - `-1`: error
+- **Function:** Release one servo.
+- **Parameters:**
+  - `servo_id(int)`: Servo ID from 1 to 6.
+  - `mode(int | None)`: Joint release mode. Damping is enabled by default; `1` disables it.
+- **Returns:**
+  - `1` — Released
+  - `0` — Release failed
+  - `-1` — Error
 
 #### 6.5 `focus_servo(servo_id)`
 
-- **function**: Set the specified joint torque output to turn on
-- **Parameters**: `servo_id`: 1 ~ 6
-- **Return value:**
-  - `1`: focus successful
-  - `0`: focus failed
-  - `-1`: error
+- **Function:** Power on one servo.
+- **Parameters:**
+  - `servo_id(int)`: Servo ID from 1 to 6.
+- **Returns:**
+  - `1` — Powered on
+  - `0` — Power-on failed
+  - `-1` — Error
 
 #### 6.6 `set_servo_data(servo_id, data_id, value, mode=None)`
 
-- **function:** Set the data parameters of the specified address of the steering gear
-- **Parameters**：
-  - `servo_id`: (`int`) joint id 1 - 6
-  - `data_id`: (`int`) Data address
-  - `value`: (`int`) 0 - 4096
-  - `mode`: 0 - indicates that value is one byte(default), 1 - represents a value of two bytes.
-- **Return value:**
-  - `1`: complete
+- **Function:** Write a value to a servo data address.
+- **Parameters:**
+  - `servo_id(int)`: Servo ID from 1 to 7.
+  - `data_id(int)`: Servo data address.
+  - `value(int)`: Parameter value from 0 to 4096.
+  - `mode(int | None)`: `None` (default) or `0` for one byte; `1` for two bytes.
+- **Returns:** `1` — Completed
 
 #### 6.7 `get_servo_data(servo_id, data_id, mode=None)`
 
-- **function:** Read the data parameter of the specified address of the steering gear.
-- **Parameters**：
-  - `servo_id`: (`int`) joint id 1 - 6
-  - `data_id`: (`int`) Data address
-  - `mode`: 0 - indicates that value is one byte(default), 1 - represents a value of two bytes.
-- **Return value:**
-  - `0 ~ 4096`: The data parameter value read
-  - `-1`: error
+- **Function:** Read a value from a servo data address.
+- **Parameters:**
+  - `servo_id(int)`: Servo ID from 1 to 7.
+  - `data_id(int)`: Servo data address.
+  - `mode(int | None)`: `None` (default) or `0` for one byte; `1` for two bytes.
+- **Returns:**
+  - `int` Parameter value from 0 to 4096 on a successful read.
+  - `-1` — Read failed
 
 #### 6.8 `joint_brake(joint_id)`
 
-- **function:** Make it stop when the joint is in motion, and the buffer distance is positively related to the existing speed
-- **Parameters**：
-  - `joint_id`: (`int`) joint id 1 - 6
-- **Return value:**
-  - `1`: complete
+- **Function:** Brake one moving joint. Braking distance increases with speed.
+- **Parameters:**
+  - `joint_id(int)`: Joint ID from 1 to 6.
+- **Returns:** `1` — Completed
 
-### 7. Servo state value
+### 7. Servo status
 
 #### 7.1 `get_servo_speeds()`
 
-- **function**：Get the movement speed of all joints
-- **Return value**： A list unit step/s
+- **Function:** Read the speed of each joint.
+- **Returns:** `list` Speed of each joint.
 
 #### 7.2 `get_servo_currents()`
 
-- **function**：Get joint current
-- **Return value**： A list 0 ~ 3250 mA
+- **Function:** Read the current drawn by each joint.
+- **Returns:** `list` Current for each joint, from 0 to 3250 mA.
 
 #### 7.3 `get_servo_voltages()`
 
-- **function**：Get joint voltages
-- **Return value**： A list volts < 24 V
+- **Function:** Read the voltage of each joint.
+- **Returns:** `list` Voltage for each joint, below 24 V.
 
 #### 7.4 `get_servo_status()`
 
-- **function**：Get the movement status of all joints
-- **Return value**： A list,[voltage, sensor, temperature, current, angle, overload], a value of `0` means no error, a value of `1` indicates an error
+- **Function:** Read the servo fault status of each joint.
+- **Returns:**
+  - `list` Status in joint order. Each entry is `0` (no fault) or a list of fault codes.
 
-- **Abnormal description**:
-  - 0: Servo motor undervoltage/overvoltage, check the voltage, if it is 0, you need to modify the servo parameters; if it is greater than the actual value, the heat sink may be damaged
-  - 1: Servo motor magnetic encoding abnormality
-  - 2: Servo motor overtemperature
-  - 3: Servo motor overcurrent
-  - 5: Servo motor overload
+| Fault code | Meaning |
+| --- | --- |
+| 0 | Undervoltage or overvoltage |
+| 1 | Magnetic encoder fault |
+| 2 | Overtemperature |
+| 3 | Overcurrent |
+| 5 | Overload |
 
 #### 7.5 `get_servo_temps()`
 
-- **function**：Get joint temperature
-- **Return value**： A list unit ℃
+- **Function:** Read the temperature of each joint.
+- **Returns:** `list` Temperature of each joint, in degrees Celsius.
 
 #### 7.6 `set_void_compensate(mode)`
 
-- **function:** Set void compensation mode
-- **Parameters**：
-  - `mode`: (`int`)  0 - close, 1 - open
-- **Return value:**
-  - `1`: complete
+- **Function:** Set joint backlash compensation at the end of a move.
+- **Parameters:**
+  - `mode(int)`: `0` disables compensation; `1` enables it.
 
-### 8. Robotic arm end IO control
+### 8. End-effector I/O
 
-#### 8.1 `set_color(r, g, b)`
+#### 8.1 `set_color(r=0, g=0, b=0)`
 
-- **function**: Set the color of the end light of the robotic arm
+- **Function:** Set the color of the end-effector light.
+- **Parameters:**
+  - `r(int)`: Red component from 0 to 255.
+  - `g(int)`: Green component from 0 to 255.
+  - `b(int)`: Blue component from 0 to 255.
+- **Returns:** `1` — Completed
 
-- **Parameters**:
-
-  - `r (int)`: 0 ~ 255
-
-  - `g (int)`: 0 ~ 255
-
-  - `b (int)`: 0 ~ 255
-- **Return value:**
-  - `1`: complete
- 
 #### 8.2 `set_digital_output(pin_no, pin_signal)`
 
-- **function:** set IO statue
-- **Parameters**
-  - `pin_no` (int): Pin number
-  - `pin_signal` (int): 0 / 1
-- **Return value:**
-  - `1`: complete
+- **Function:** Set the level of an Atom output pin.
+- **Parameters:**
+  - `pin_no(int)`: Output pin: `23` or `33`.
+  - `pin_signal(int)`: `0` for low, `1` for high.
+- **Returns:** `1` — Completed
 
 #### 8.3 `get_digital_input(pin_no)`
 
-- **function:** read IO statue
-- **Parameters**: `pin_no` (int)
-- **Return value**: signal
+- **Function:** Read the level of an Atom input pin.
+- **Parameters:**
+  - `pin_no(int)`: Input pin: `19` or `22`.
+- **Returns:**
+  - `0` — Low
+  - `1` — High
 
-#### 8.4 `set_pin_mode(pin_no, pin_mode)`
-
-- **function:** Set the state mode of the specified pin in atom.
-- **Parameters**
-  - `pin_no` (int): Pin number
-  - `pin_mode` (int): 0 - input, 1 - output, 2 - input_pullup
-- **Return value:**
-  - `1`: complete
-
-### 9. Robotic arm end gripper control(Please install the latest version of pymycobot to prevent ID misalignment)
+### 9. End-effector gripper control
 
 #### 9.1 `set_gripper_state(flag, speed, _type_1=None)`
 
-- **function**: Adaptive gripper enable
-
-- **Parameters**:
-
-  - `flag (int) `: 0 - open 1 - close, 254 - release
-
-  - `speed (int)`: 1 ~ 100
-
-  - `_type_1 (int)`:
-
-    - `1` : Adaptive gripper (default state is 1)
-
-    - `2` : A nimble hand with 5 fingers
-
-    - `3` : Parallel gripper
-
-    - `4` : Flexible gripper
-- **Return value:**
-  - `1`: complete
+- **Function:** Open or close the gripper at the specified speed.
+- **Parameters:**
+  - `flag(int)`: `0` to open, `1` to close.
+  - `speed(int)`: Gripper speed from 1 to 100.
+  - `_type_1(int | None)`: `1` for an adaptive gripper (default), `2` for a five-finger dexterous hand, `3` for a parallel gripper, and `4` for a flexible gripper.
+- **Returns:** `1` — Completed
 
 #### 9.2 `set_gripper_value(gripper_value, speed, gripper_type=None)`
 
-- **function**: Set the gripper value
-
-- **Parameters**:
-
-  - `gripper_value (int) `: 0 ~ 100
-
-  - `speed (int)`: 1 ~ 100
-
-  - `gripper_type (int)`:
-
-    - `1` : Adaptive gripper (default state is 1)
-
-    - `2` : A nimble hand with 5 fingers
-
-    - `3` : Parallel gripper
-
-    - `4` : Flexible gripper
-- **Return value:**
-  - `1`: complete
+- **Function:** Move the gripper to a target position at the specified speed.
+- **Parameters:**
+  - `gripper_value(int)`: Target position from 0 to 100.
+  - `speed(int)`: Gripper speed from 1 to 100.
+  - `gripper_type(int | None)`: `1` for an adaptive gripper, `3` for a parallel gripper, and `4` for a flexible gripper.
+- **Returns:** `1` — Completed
 
 #### 9.3 `set_gripper_calibration()`
 
-- **function**: Set the current position of the gripper to zero
-- **Return value:**
-  - `1`: complete
+- **Function:** Set the current gripper position as zero.
+- **Returns:** `1` — Completed
 
 #### 9.4 `init_electric_gripper()`
 
-- **function**: Electric gripper initialization (it needs to be initialized once after inserting and removing the gripper)
-- **Return value:**
-  - `1`: complete
+- **Function:** Initialize the electric gripper. Run once after connecting or removing the gripper.
+- **Returns:** `1` — Completed
 
 #### 9.5 `set_electric_gripper(status)`
 
-- **function**: Set Electric Gripper Mode
-- **Parameters**: 
-  - `status`: 0 - open, 1 - close.
-- **Return value:**
-  - `1`: complete
+- **Function:** Open or close the electric gripper.
+- **Parameters:**
+  - `status(int)`: `0` to open, `1` to close.
+- **Returns:** `1` — Completed
 
 #### 9.6 `set_gripper_mode(mode)`
 
-- **function**: Set gripper mode
-- **Parameters**: 
-  - `mode`: 0 - transparent transmission. 1 - Port Mode.
-- **Return value:**
-  - `1`: complete
+- **Function:** Set the gripper communication mode.
+- **Parameters:**
+  - `mode(int)`: `0` for transparent transmission, `1` for port mode.
+- **Returns:** `1` — Completed
 
 #### 9.7 `get_gripper_mode()`
 
-- **function**: Get gripper mode
-- **Return value**:  
-  - `mode`: 0 - transparent transmission. 1 - Port Mode.
+- **Function:** Read the gripper communication mode.
+- **Returns:**
+  - `0` — Transparent transmission
+  - `1` — Port mode
 
-### 10. Set bottom IO input/output status
+### 10. WLAN settings
 
-#### 10.1 `set_basic_output(pin_no, pin_signal)`
+#### 10.1 `set_server_port(port)`
 
-- **function**：Set Base IO Output
-- **Parameters**：
-  - `pin_no` (`int`) Pin port number
-  - `pin_signal` (`int`): 0 - low. 1 - high
-- **Return value:**
-  - `1`: complete
-
-#### 10.2 `get_basic_input(pin_no)`
-
-- **function:** Read base IO input
+- **Function:** Set the port used by the controller's server.
 - **Parameters:**
-  - `pin_no` (`int`) pin number
-- **Return value:** 0 - low. 1 - high
+  - `port(int)`: New port number.
+- **Returns:** `1` — Completed
 
-### 11. WLAN Setting
+### 11. TOF
 
-#### 11.1 `set_ssid_pwd(account, password)`
+#### 11.1 `get_tof_distance()`
 
-- **function:** Change connected wifi
+- **Function:** Read the distance measured by an external time-of-flight sensor.
+- **Returns:** `int` Measured distance, in millimeters.
+
+### 12. Coordinate transformations
+
+#### 12.1 `set_tool_reference(coords)`
+
+- **Function:** Set the tool coordinate frame.
 - **Parameters:**
-  - `account` (`str`) new wifi account
-  - `password` (`str`) new wifi password
-- **Return value:**
-  - `1`: complete
+  - `coords(list)`: Coordinates [x, y, z, rx, ry, rz]: the first three in millimeters and the last three in degrees.
+- **Returns:** `1` — Completed
 
-#### 11.2 `get_ssid_pwd()`
+#### 12.2 `get_tool_reference()`
 
-- **function:** Get connected wifi account and password
-- **Return value:** (account, password)
+- **Function:** Read the tool coordinate frame.
+- **Returns:** `list` Coordinates [x, y, z, rx, ry, rz]: the first three in millimeters and the last three in degrees.
 
-#### 11.3 `set_server_port(port)`
+#### 12.3 `set_world_reference(coords)`
 
-- **function:** Change the connection port of the server
+- **Function:** Set the world coordinate frame.
 - **Parameters:**
-  - `port` (`int`) The new connection port of the server.
-- **Return value:**
-  - `1`: complete
+  - `coords(list)`: Coordinates [x, y, z, rx, ry, rz]: the first three in millimeters and the last three in degrees.
+- **Returns:** `1` — Completed
 
-### 12. TOF
+#### 12.4 `get_world_reference()`
 
-#### 12.1 `get_tof_distance()`
+- **Function:** Read the world coordinate frame.
+- **Returns:** `list` Coordinates [x, y, z, rx, ry, rz]: the first three in millimeters and the last three in degrees.
 
-- **function:** Get the detected distance (Requires external distance detector)
-- **Return value:** (int) The unit is mm.
+#### 12.5 `set_reference_frame(rftype)`
 
-### 13. Cartesian space coordinate parameter setting
-
-#### 13.1 `set_tool_reference(coords)`
-
-- **function:** Set tool coordinate system.
-- **Parameters**：
-  - `coords`: (`list`) [x, y, z, rx, ry, rz].
-- **Return value:**
-  - `1`: complete
-
-#### 13.2 `get_tool_reference(coords)`
-
-- **function:** Get tool coordinate system.
-- **Return value:** 
-  - `oords`: (`list`) [x, y, z, rx, ry, rz]
-- **Return value:**
-  - `1`: complete
-
-#### 13.3 `set_world_reference(coords)`
-
-- **function:** Set world coordinate system.
-- **Parameters**：
-  - `coords`: (`list`) [x, y, z, rx, ry, rz].
-- **Return value:**
-  - `1`: complete
-
-#### 13.4 `get_world_reference()`
-
-- **function:** Get world coordinate system.
-- **Return value:** `list` [x, y, z, rx, ry, rz].
-
-#### 13.5 `set_reference_frame(rftype)`
-
-- **function:** Set base coordinate system.
-- **Parameters：**
-  - `rftype`: 0 - base 1 - tool.
-- **Return value:**
-  - `1`: complete
-
-#### 13.6 `get_reference_frame()`
-
-- **function:** Get base coordinate system.
-- **Return value:** (`list`) [x, y, z, rx, ry, rz].
-
-#### 13.7 `set_movement_type(move_type)`
-
-- **function:** Set movement type.
-- **Parameters**：
-  - `move_type`: 1 - movel, 0 - moveJ.
-- **Return value:**
-  - `1`: complete
-
-#### 13.8 `get_movement_type()`
-
-- **function:** Get movement type.
-- **Return value:**
-  - `1` - movel
-  - `0` - moveJ
-
-#### 13.9 `set_end_type(end)`
-
-- **function:** Set end coordinate system
+- **Function:** Set the reference frame.
 - **Parameters:**
-  - `end (int)`: `0` - flange, `1` - tool
-- **Return value:**
-  - `1`: complete
+  - `rftype(int)`: `0` for the base frame, `1` for the tool frame.
+- **Returns:** `1` — Completed
 
-#### 13.10 `get_end_type()`
+#### 12.6 `get_reference_frame()`
 
-- **function:** Obtain the end coordinate system
-- **Return value:**
-  - `0` - flange
-  - `1` - tool
+- **Function:** Read the reference frame.
+- **Returns:**
+  - `0` — Base frame
+  - `1` — Tool frame
 
-### 14. Raspberry pi -- GPIO
+#### 12.7 `set_movement_type(move_type)`
 
-#### 14.1 `gpio_init()`
+- **Function:** Set the motion mode.
+- **Parameters:**
+  - `move_type(int)`: `0` for joint motion, `1` for linear motion.
+- **Returns:** `1` — Completed
 
-- **function**: Init GPIO module, and set BCM mode.
+#### 12.8 `get_movement_type()`
 
-#### 14.2 `gpio_output(pin, v)`
+- **Function:** Read the motion mode.
+- **Returns:**
+  - `0` — Joint motion
+  - `1` — Linear motion
 
-- **function**: Set GPIO port output value.
+#### 12.9 `set_end_type(end)`
 
-- **Parameters**
+- **Function:** Set the end-effector frame.
+- **Parameters:**
+  - `end(int)`: `0` for the flange, `1` for the tool.
+- **Returns:** `1` — Completed
 
-  - `pin` (`int`) Pin number.
-  - `v` (`int`): 0 / 1
+#### 12.10 `get_end_type()`
 
-### 15. utils (module)
+- **Function:** Read the end-effector frame.
+- **Returns:**
+  - `0` — Flange
+  - `1` — Tool
 
-This module supports some helper methods. Use the code entered at the beginning of the file to import the module:
+### 13. Local GPIO
+
+These functions control GPIO on the host running Python. The host must support `RPi.GPIO`.
+
+#### 13.1 `gpio_init()`
+
+- **Function:** Initialize local GPIO using BCM pin numbering.
+- **Returns:** `None` — No return value
+
+#### 13.2 `gpio_output(pin, v)`
+
+- **Function:** Set the level of a local GPIO output pin.
+- **Parameters:**
+  - `pin(int)`: GPIO pin number.
+  - `v(int)`: `0` for low, `1` for high.
+- **Returns:** `None` — No return value
+
+### 14. `utils` module
+
+To use these helper functions, import the module at the start of your file:
 
 ```python
 from pymycobot import utils
 ```
 
-#### 15.1 `utils.get_port_list()`
-
-- **Function**: Get a list of all current serial port numbers
-
-- **Return value:** Serial port list (`list`)
-
-#### 15.2 `utils.detect_port_of_basic()`
-
-- **Function**: Return the first detected serial port number of M5 Basic. (Only one serial port number will be returned)
-
-- **Return value:** Return the detected port number. If no serial port number is detected, it will return: None
-
-### 16. Pro force-controlled gripper
-
-#### 16.1 `set_pro_gripper(address, value, gripper_id=14)`
-
-- **Function**: Set the parameters of the Pro force-controlled gripper. You can set a variety of parameter functions. For details, please see the table below.
-- **Parameter**:
-  - `address` (`int`): The command number of the gripper.
-  - `value`: The parameter value corresponding to the command number.
-  - `gripper_id` (`int`): Gripper ID, default 14, value range 1 ~ 254.
-
-<table>
-  <tr>
-    <th>Function</th>
-    <th>address</th>
-    <th>value</th>
-    <th>gripper_id</th>
-  </tr>
-  <tr>
-    <td>Set gripper ID</td>
-    <td style="text-align: center;">3</td>
-    <td>1 ~ 254</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Set gripper enable status</td>
-    <td style="text-align: center;">10</td>
-    <td>0 or 1, 0 - off enable; 1 - on enable</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Set gripper clockwise runnable error</td>
-    <td style="text-align: center;">21</td>
-    <td>0 ~ 16</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Set gripper counterclockwise runnable error</td>
-    <td style="text-align: center;">23</td>
-    <td>0 ~ 16</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Set gripper minimum starting force</td>
-    <td style="text-align: center;">25</td>
-    <td>0 ~ 254</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>IO output settings</td>
-    <td style="text-align: center;">29</td>
-    <td>0, 1, 16, 17</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Set IO opening angle</td>
-    <td style="text-align: center;">30</td>
-    <td>0 ~ 100</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Set IO closing angle</td>
-    <td style="text-align: center;">31</td>
-    <td>0 ~ 100</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Set servo virtual position value</td>
-    <td style="text-align: center;">41</td>
-    <td>0 ~ 100</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Set clamping current</td>
-    <td style="text-align: center;">43</td>
-    <td>100 ~ 300</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-</table>
-
-- **Return value**:
-  - Please refer to the following table:
-
-<table>
-  <tr>
-    <th>Function</th>
-    <th>Return</th>
-  </tr>
-  <tr>
-    <td>Set gripper ID</td>
-    <td>0 - Failure; 1 - Success</td>
-  </tr>
-  <tr>
-    <td>Set gripper enable status</td>
-    <td>0 - Failure; 1 - Success</td>
-  </tr>
-  <tr>
-    <td>Set gripper clockwise runnable error</td>
-    <td>0 - Failure; 1 - Success</td>
-  </tr>
-  <tr>
-    <td>Set gripper counterclockwise runnable error</td>
-    <td>0 - Failure; 1 - Success</td>
-  </tr>
-  <tr>
-    <td>Set gripper minimum starting force</td>
-    <td>0 - Failure; 1 - Success</td>
-  </tr>
-  <tr>
-    <td>IO output setting</td>
-    <td>0 - Failure; 1 - Success</td>
-  </tr>
-  <tr>
-    <td>Set IO opening angle</td>
-    <td>0 - Failure; 1 - Success</td>
-  </tr>
-  <tr>
-    <td>Set IO closing angle</td>
-    <td>0 - Failed; 1 - Success</td>
-  </tr>
-  <tr>
-    <td>Set servo virtual position value</td>
-    <td>0 - Failed; 1 - Success</td>
-  </tr>
-  <tr>
-    <td>Set holding current</td>
-    <td>0 - Failed; 1 - Success</td>
-  </tr>
-</table>
-
-
-#### 16.2 `get_pro_gripper(address, gripper_id=14)`
-
-- **Function**: Get the parameters of the Pro force-controlled gripper, and you can get a variety of parameter functions. For details, please see the table below.
-- **Parameter**:
-  - `address` (`int`): The command number of the gripper.
-  - `gripper_id` (`int`): Gripper ID, default 14, value range 1 ~ 254.
-
-<table>
-  <tr>
-    <th>Function</th>
-    <th>address</th>
-    <th>gripper_id</th>
-  </tr>
-  <tr>
-    <td>Read firmware major version number</td>
-    <td style="text-align: center;">1</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Read firmware minor version number</td>
-    <td style="text-align: center;">2</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Read gripper ID</td>
-    <td style="text-align: center;">4</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Read gripper clockwise runnable error</td>
-    <td style="text-align: center;">22</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Read gripper counterclockwise runnable error</td>
-    <td style="text-align: center;">24</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Read gripper minimum starting force</td>
-    <td style="text-align: center;">26</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Read IO opening angle</td>
-    <td style="text-align: center;">34</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Read IO closing angle</td>
-    <td style="text-align: center;">35</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Get the amount of data in the current queue</td>
-    <td style="text-align: center;">40</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Read servo virtual position value</td>
-    <td style="text-align: center;">42</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-  <tr>
-    <td>Read the clamping current</td>
-    <td style="text-align: center;">44</td>
-    <td style="text-align: center;">14</td>
-  </tr>
-</table>
-
-- **Return value**:
-  - See the following table (if the return value is -1, it means that no data can be read):
-
-<table>
-  <tr>
-    <th>Function</th>
-    <th>Return</th>
-  </tr>
-  <tr>
-    <td>Read the firmware major version number</td>
-    <td>Major version number</td>
-  </tr>
-  <tr>
-    <td>Read the firmware minor version number</td>
-    <td>Minor version number</td>
-  </tr>
-  <tr>
-    <td>Read the gripper ID</td>
-    <td>1 ~ 254</td>
-  </tr>
-  <tr>
-    <td>Read the gripper clockwise runnable error</td>
-    <td>0 ~ 254</td>
-  </tr>
-  <tr>
-    <td>Read the gripper counterclockwise runnable error</td>
-    <td>0 ~ 254</td>
-  </tr>
-  <tr>
-    <td>Read the gripper minimum starting force</td>
-    <td>0 ~ 254</td>
-  </tr>
-  <tr>
-    <td>Read the IO opening angle</td>
-    <td>0 ~ 100</td>
-  </tr>
-  <tr>
-    <td>Read the IO closing angle</td>
-    <td>0 ~ 100</td>
-  </tr>
-  <tr>
-    <td>Get the amount of data in the current queue</td>
-    <td>Return the amount of data in the current absolute control queue</td>
-  </tr>
-  <tr>
-    <td>Read the servo virtual position value</td>
-    <td>0 ~ 100</td>
-  </tr>
-  <tr>
-    <td>Read the clamping current</td>
-    <td>100 ~ 300</td>
-  </tr>
-</table>
-  
-#### 16.3 `set_pro_gripper_angle(gripper_angle，gripper_id=14)`
-
-- **Function**: Set the force-controlled gripper angle.
-- **Parameter**:
-  - `gripper_angle` (`int`): Gripper angle, value range 0 ~ 100.
-  - `gripper_id` (`int`) Gripper ID, default 14, value range 1 ~ 254.
-- **Return value**:
-  - 0 - Failed
-  - 1 - Success
-
-#### 16.4 `get_pro_gripper_angle(gripper_id=14)`
-
-- **Function**: Read the angle of the force-controlled gripper.
-- **Parameter**:
-  - `gripper_id` (`int`): Gripper ID, default 14, value range 1 ~ 254.
-- **Return value**: `int` 0 ~ 100
-
-#### 16.5 `set_pro_gripper_open(gripper_id=14)`
-
-- **Function**: Open the force-controlled gripper.
-- **Parameter**:
-  - `gripper_id` (`int`): Gripper ID, default 14, value range 1 ~ 254.
-- **Return value**:
-  - 0 - Failed
-  - 1 - Success
-
-#### 16.6 `set_pro_gripper_close(gripper_id=14)`
-
-- **Function**: Close the force-controlled gripper.
-- **Parameter**:
-  - `gripper_id` (`int`): Gripper ID, default 14, value range 1 ~ 254.
-- **Return value**:
-  - 0 - Failed
-  - 1 - Success
-
-#### 16.7 `set_pro_gripper_calibration(gripper_id=14)`
-
-- **Function**: Set the zero position of the force-controlled gripper. (The zero position needs to be set first when using it for the first time)
-- **Parameter**:
-  - `gripper_id` (`int`): Gripper ID, default 14, value range 1 ~ 254.
-- **Return value**:
-  - 0 - Failed
-  - 1 - Success
-
-#### 16.8 `get_pro_gripper_status(gripper_id=14)`
-
-- **Function**: Read the gripping status of the force-controlled gripper.
-- **Parameter**:
-  - `gripper_id` (`int`): Gripper ID, default 14, value range 1 ~ 254.
-- **Return value:**
-  - `0` - Moving.
-  - `1` - Stopped moving, no object was detected.
-  - `2` - Stopped moving, object was detected.
-  - `3` - After the object was detected, it fell.
-
-#### 16.9 `set_pro_gripper_torque(torque_value，gripper_id=14)`
-
-- **Function**: Set the torque of the force-controlled gripper.
-- **Parameter**:
-  - `gripper_id` (`int`): Gripper ID, default 14, value range 1 ~ 254.
-  - `torque_value` (`int`): Torque value, value range 0 ~ 100.
-- **Return value**:
-  - 0 - Failed
-  - 1 - Success
-
-#### 16.10 `get_pro_gripper_torque(gripper_id=14)`
-
-- **Function**: Read the torque of the force-controlled gripper.
-- **Parameter**:
-  - `gripper_id` (`int`): Gripper ID, default 14, value range 1 ~ 254.
-- **Return value:** (`int`) 0 ~ 100
-
-#### 16.11 `set_pro_gripper_speed(speed，gripper_id=14)`
-
-- **Function**: Set the force-controlled gripper speed.
-- **Parameter**:
-  - `speed` (int): Gripper movement speed, value range 1 ~ 100.
-  - `gripper_id` (`int`) Gripper ID, default 14, value range 1 ~ 254.
-- **Return value**:
-  - 0 - Failed
-  - 1 - Success
-
-#### 16.12 `get_pro_gripper_speed(gripper_id=14)`
-
-- **Function**: Read the speed of the force-controlled gripper.
-- **Parameter**:
-  - `gripper_id` (`int`): Gripper ID, default 14, value range 1 ~ 254.
-- **Return value**: Gripper movement speed, range 1 ~ 100.
-
-#### 16.13 `set_pro_gripper_abs_angle(gripper_angle，gripper_id=14)`
-
-- **Function**: Set the absolute angle of the force-controlled gripper.
-- **Parameter**:
-  - `gripper_angle` (`int`): Gripper angle, value range 0 ~ 100.
-  - `gripper_id` (`int`) Gripper ID, default 14, value range 1 ~ 254.
-- **Return value**:
-  - 0 - Failed
-  - 1 - Success
-
-#### 16.14 `set_pro_gripper_pause(gripper_id=14)`
-
-- **Function**: Pause motion.
-- **Parameter**:
-  - `gripper_id` (`int`) Gripper ID, default 14, value range 1 ~ 254.
-- **Return value**:
-  - 0 - Failed
-  - 1 - Success
-
-#### 16.15 `set_pro_gripper_resume(gripper_id=14)`
-
-- **Function**: Motion recovery.
-- **Parameter**:
-  - `gripper_id` (`int`) Gripper ID, default 14, value range 1 ~ 254.
-- **Return value**:
-  - 0 - Failed
-  - 1 - Success
-
-#### 16.16 `set_pro_gripper_stop(gripper_id=14)`
-
-- **Function**: Stop motion.
-- **Parameter**:
-  - `gripper_id` (`int`) Gripper ID, default 14, value range 1 ~ 254.
-- **Return value**:
-  - 0 - Failed
-  - 1 - Success
-
-### 17. myGripper H100 three-finger gripper
-
-#### 17.1 `get_hand_firmware_major_version(gripper_id=14)`
-
-* **Function**: Read the firmware **major** version number.
-* **Parameter**:
-  * `gripper_id` (`int`) Gripper ID, default 14, range 1 ~ 254.
-* **Return value**: (`float`) Major version number.
-
-#### 17.2 `get_hand_firmware_minor_version(gripper_id=14)`
-
-* **Function**: Read the firmware **minor** version number.
-* **Parameter**:
-  * `gripper_id` (`int`) Gripper ID, default 14, range 1 ~ 254.
-* **Return value**: Minor version number.
-
-#### 17.3 `set_hand_gripper_id(id_value，gripper_id=14)`
-
-* **Function**: Set the gripper ID.
-* **Parameter**:
-  * `id_value` (`int`) New ID, range 1 ~ 254.
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: 
-  * 0 - Failed
-  * 1 - Success
-
-#### 17.4 `get_hand_gripper_id(gripper_id=14)`
-
-* **Function**: Get the gripper ID.
-* **Parameter**:
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: Integer representing the gripper ID.
-
-#### 17.5 `set_hand_gripper_angle(joint_id, gripper_angle，gripper_id=14)`
-
-* **Function**: Set the angle of a single joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `gripper_angle` (`int`) 0 ~ 100
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: 
-  * 0 - Failed
-  * 1 - Success
-
-#### 17.6 `get_hand_gripper_angle(joint_id，gripper_id=14)`
-
-* **Function**: Get the angle of a single joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: `gripper_angle` (`int`) 0 ~ 100
-
-#### 17.7 `set_hand_gripper_angles(gripper_angles, speed，gripper_id=14)`
-
-* **Function**: Set angles for all joints.
-* **Parameter**:
-  * `gripper_angles` (`list[int]`) 6 values, 0 ~ 100
-  * `speed` (`int`) 0 ~ 100
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: 
-  * 0 - Failed
-  * 1 - Success
-
-#### 17.8 `get_hand_gripper_angles(gripper_id=14)`
-
-* **Function**: Get angles of all joints.
-* **Parameter**:
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: List of 6 integers (0 ~ 100)
-
-#### 17.9 `set_hand_gripper_torque(joint_id, torque_value，gripper_id=14)`
-
-* **Function**: Set the torque of a joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `torque_value` (`int`) 0 ~ 100
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**:
-  * 0 - Failed
-  * 1 - Success
-
-#### 17.10 `get_hand_gripper_torque(joint_id，gripper_id=14)`
-
-* **Function**: Get the torque of a joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: `torque_value` (`int`) 0 ~ 100
-
-#### 17.11 `set_hand_gripper_calibrate(joint_id，gripper_id=14)`
-
-* **Function**: Calibrate the zero position of a joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: 
-  * 0 - Failed
-  * 1 - Success
-
-#### 17.12 `get_hand_gripper_status(gripper_id=14)`
-
-* **Function**: Get the clamping status of the gripper.
-* **Parameter**:
-  * `gripper_id` (`int`) Gripper ID, default 14, range 1 ~ 254.
-* **Return value**:
-  * 0 - Moving
-  * 1 - Stopped, no clamping
-  * 2 - Stopped, clamping detected
-  * 3 - Object fell after clamping
-
-#### 17.13 `set_hand_gripper_enabled(flag，gripper_id=14)`
-
-* **Function**: Set the enable state of the gripper
-* **Parameter**:
-  * `flag (int)`: 0 or 1
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: Operation status
-
-#### 17.14 `set_hand_gripper_speed(joint_id, speed，gripper_id=14)`
-
-* **Function**: Set the speed of the gripper joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `speed` (`int`) 1 ~ 100
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: 
-  * 0 - Failed
-  * 1 - Success
-
-#### 17.15 `get_hand_gripper_default_speed(joint_id，gripper_id=14)`
-
-* **Function**: Get the default speed of the gripper joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: Default speed (`int`) 1 ~ 100
-
-#### 17.16 `set_hand_gripper_p(joint_id, value，gripper_id=14)`
-
-* **Function**: Set the P value for a joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `value` (`int`) 0 ~ 254
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: 
-  * 0 - Failed
-  * 1 - Success
-
-#### 17.17 `get_hand_gripper_p(joint_id，gripper_id=14)`
-
-* **Function**: Get the P value of a joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: `value` (`int`) 0 ~ 254
-
-#### 17.18 `set_hand_gripper_d(joint_id, value，gripper_id=14)`
-
-* **Function**: Set the D value for a joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `value` (`int`) 0 ~ 254
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: 
-  * 0 - Failed
-  * 1 - Success
-
-#### 17.19 `get_hand_gripper_d(joint_id，gripper_id=14)`
-
-* **Function**: Get the D value of a joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: `value` (`int`) 0 ~ 254
-
-#### 17.20 `set_hand_gripper_i(joint_id, value，gripper_id=14)`
-
-* **Function**: Set the I value for a joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `value` (`int`) 0 ~ 254
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: 
-  * 0 - Failed
-  * 1 - Success
-
-#### 17.21 `get_hand_gripper_i(joint_id，gripper_id=14)`
-
-* **Function**: Get the I value of a joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: `value` (`int`) 0 ~ 254
-
-#### 17.22 `set_hand_gripper_min_pressure(joint_id, value，gripper_id=14)`
-
-* **Function**: Set the minimum starting force of a joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `value` (`int`) 0 ~ 254
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: 
-  * 0 - Failed
-  * 1 - Success
-
-#### 17.23 `get_hand_gripper_min_pressure(joint_id，gripper_id=14)`
-
-* **Function**: Get the minimum starting force of a joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: `value` (`int`) 0 ~ 254
-
-#### 17.24 `set_hand_gripper_clockwise(joint_id, value，gripper_id=14)`
-
-* **Function**: Set clockwise error range for a joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `value` (`int`) 0 ~ 16
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: 
-  * 0 - Failed
-  * 1 - Success
-
-#### 17.25 `get_hand_gripper_clockwise(joint_id，gripper_id=14)`
-
-* **Function**: Get clockwise error range for a joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: `value` (`int`) 0 ~ 16
-
-#### 17.26 `set_hand_gripper_counterclockwise(joint_id, value，gripper_id=14)`
-
-* **Function**: Set counterclockwise error range for a joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `value` (`int`) 0 ~ 16
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: 
-  * 0 - Failed
-  * 1 - Success
-
-#### 17.27 `get_hand_gripper_counterclockwise(joint_id，gripper_id=14)`
-
-* **Function**: Get counterclockwise error range for a joint.
-* **Parameter**:
-  * `joint_id` (`int`) 1 ~ 6
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: `value` (`int`) 0 ~ 16
-
-#### 17.28 `set_hand_gripper_pinch_action(pinch_pose, rank_mode, idle_flag=False，gripper_id=14)`
-
-* **Function**: Set the coordinated pinch action and speed.
-* **Parameter**:
-
-  * `pinch_pose` (`int`) 0 ~ 4
-    * 0: All joints return to zero
-    * 1: Index finger and thumb pinch
-    * 2: Middle finger and thumb pinch
-    * 3: Index and middle finger pinch
-    * 4: Three fingers pinch, If pinch_pose is 4, rank_mode ranges from 1 to 20
-  * `rank_mode` (`int`) 0 ~ 5
-  * `idle_flag` (`bool`, optional): default False
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**: 
-  * 0 - Failed
-  * 1 - Success
-
-#### 17.29 `get_hand_gripper_type(gripper_id=14)`
-
-* **Function**: Get the machine model.
-* **Parameter**:
-  * `gripper_id` (`int`) 1 ~ 254, default 14
-* **Return value**:  (`int`) 
-  * 0 - left hand
-  * 1 - right hand
+#### 14.1 `utils.get_port_list()`
+
+- **Function:** List the currently available serial ports.
+- **Returns:** `list` Serial port names.
+
+#### 14.2 `utils.detect_port_of_basic()`
+
+- **Function:** Find the first detected M5 Basic serial port.
+- **Returns:**
+  - `str` The detected serial port name.
+  - `None` — No port detected
+
+### 15. Pro force-controlled gripper
+
+#### 15.1 `set_pro_gripper(address, value, gripper_id=14)`
+
+- **Function:** Set a Pro force-controlled gripper parameter by command address.
+- **Parameters:**
+  - `address(int)`: Command address.
+  - `value(int)`: Value for the selected command.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+
+  | Function | gripper_id | address | value |
+  | ---- | ---- |---- |----- |
+  | Set gripper ID | 14 | 3 | 1 to 254 |
+  | Set gripper enable state | 14 | 10 | 0 (disable) or 1 (enable) |
+  | Set clockwise error tolerance | 14 | 21 | 0 to 16 |
+  | Set counterclockwise error tolerance | 14 | 23 | 0 to 16 |
+  | Set minimum starting force | 14 | 25 | 0 to 254 |
+  | Set I/O output | 14 | 29 | 0, 1, 16, 17 |
+  | Set I/O opening angle | 14 | 30 | 0 to 100 |
+  | Set I/O closing angle | 14 | 31 | 0 to 100 |
+  | Set servo backlash compensation value | 14 | 41 | 0 to 100 |
+  | Set gripping current | 14 | 43 | 1 to 254 |
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 15.2 `get_pro_gripper(address, gripper_id=14)`
+
+- **Function:** Read a Pro force-controlled gripper parameter by command address.
+- **Parameters:**
+  - `address(int)`: Command address.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+
+  | Function | gripper_id | address |
+  | ---- | ---- |---- |
+  | Read major firmware version | 14 | 1 |
+  | Read minor firmware version | 14 | 2 |
+  | Read gripper ID | 14 | 4 |
+  | Read clockwise error tolerance | 14 | 22 |
+  | Read counterclockwise error tolerance | 14 | 24 |
+  | Read minimum starting force | 14 | 26 |
+  | Read I/O opening angle | 14 | 34 |
+  | Read I/O closing angle | 14 | 35 |
+  | Read number of queued items | 14 | 40 |
+  | Read servo backlash compensation value | 14 | 42 |
+  | Read gripping current | 14 | 44 |
+- **Returns:**
+  - `-1` — No data read
+
+  | Function | Return value |
+  | ---- | ---- |
+  | Read major firmware version | Major version |
+  | Read minor firmware version | Minor version |
+  | Read gripper ID | 1 to 254 |
+  | Read clockwise error tolerance | 0 to 254 |
+  | Read counterclockwise error tolerance | 0 to 254 |
+  | Read minimum starting force | 0 to 254 |
+  | Read I/O opening angle | 0 to 100 |
+  | Read I/O closing angle | 0 to 100 |
+  | Read number of queued items | Number of items in the current absolute-control queue |
+  | Read servo backlash compensation value | 0 to 100 |
+  | Read gripping current | 1 to 254 |
+
+#### 15.3 `set_pro_gripper_angle(gripper_angle, gripper_id=14)`
+
+- **Function:** Set the force-controlled gripper angle.
+- **Parameters:**
+  - `gripper_angle(int)`: Gripper angle from 0 to 100.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 15.4 `get_pro_gripper_angle(gripper_id=14)`
+
+- **Function:** Read the force-controlled gripper angle.
+- **Parameters:**
+  - `gripper_id(int)` (optional): Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:** `int` Gripper angle from 0 to 100.
+
+#### 15.5 `set_pro_gripper_open(gripper_id=14)`
+
+- **Function:** Open the force-controlled gripper.
+- **Parameters:**
+  - `gripper_id(int)` (optional): Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 15.6 `set_pro_gripper_close(gripper_id=14)`
+
+- **Function:** Close the force-controlled gripper.
+- **Parameters:**
+  - `gripper_id(int)` (optional): Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 15.7 `set_pro_gripper_calibration(gripper_id=14)`
+
+- **Function:** Set the zero position of the force-controlled gripper before first use.
+- **Parameters:**
+  - `gripper_id(int)` (optional): Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 15.8 `get_pro_gripper_status(gripper_id=14)`
+
+- **Function:** Read the grip status of the force-controlled gripper.
+- **Parameters:**
+  - `gripper_id(int)` (optional): Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Moving
+  - `1` — Stopped without gripping an object
+  - `2` — Stopped while gripping an object
+  - `3` — Gripped object dropped
+
+#### 15.9 `set_pro_gripper_torque(torque_value, gripper_id=14)`
+
+- **Function:** Set the torque of the force-controlled gripper.
+- **Parameters:**
+  - `torque_value(int)`: Torque from 100 to 300.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 15.10 `get_pro_gripper_torque(gripper_id=14)`
+
+- **Function:** Read the torque of the force-controlled gripper.
+- **Parameters:**
+  - `gripper_id(int)` (optional): Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:** `int` Gripper torque from 100 to 300.
+
+#### 15.11 `set_pro_gripper_speed(speed, gripper_id=14)`
+
+- **Function:** Set the speed of the force-controlled gripper.
+- **Parameters:**
+  - `speed(int)`: Gripper motion speed from 1 to 100.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 15.12 `get_pro_gripper_speed(gripper_id=14)`
+
+- **Function:** Read the default speed of the force-controlled gripper.
+- **Parameters:**
+  - `gripper_id(int)` (optional): Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:** `int` Default gripper speed from 1 to 100.
+
+#### 15.13 `set_pro_gripper_abs_angle(gripper_angle, gripper_id=14)`
+
+- **Function:** Set the absolute angle of the force-controlled gripper.
+- **Parameters:**
+  - `gripper_angle(int)`: Gripper angle from 0 to 100.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 15.14 `set_pro_gripper_pause(gripper_id=14)`
+
+- **Function:** Pause motion.
+- **Parameters:**
+  - `gripper_id(int)` (optional): Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 15.15 `set_pro_gripper_resume(gripper_id=14)`
+
+- **Function:** Resume motion.
+- **Parameters:**
+  - `gripper_id(int)` (optional): Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 15.16 `set_pro_gripper_stop(gripper_id=14)`
+
+- **Function:** Stop motion.
+- **Parameters:**
+  - `gripper_id(int)` (optional): Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+### 16. myGripper H100 three-finger gripper
+
+#### 16.1 `get_hand_firmware_major_version(gripper_id=14)`
+
+- **Function:** Read the major gripper firmware version.
+- **Parameters:**
+  - `gripper_id(int)` (optional): Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:** `float` Major gripper firmware version.
+
+#### 16.2 `get_hand_firmware_minor_version(gripper_id=14)`
+
+- **Function:** Read the minor gripper firmware version.
+- **Parameters:**
+  - `gripper_id(int)` (optional): Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:** `int` Minor gripper firmware version.
+
+#### 16.3 `set_hand_gripper_id(id_value, gripper_id=14)`
+
+- **Function:** Set the gripper ID.
+- **Parameters:**
+  - `id_value(int)`: New ID from 1 to 254.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 16.4 `get_hand_gripper_id(gripper_id=14)`
+
+- **Function:** Read the gripper ID.
+- **Parameters:**
+  - `gripper_id(int)` (optional): Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:** `int` Gripper ID.
+
+#### 16.5 `set_hand_gripper_angle(joint_id, gripper_angle, gripper_id=14)`
+
+- **Function:** Set the angle of one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `gripper_angle(int)`: Gripper angle from 0 to 100.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 16.6 `get_hand_gripper_angle(joint_id, gripper_id=14)`
+
+- **Function:** Read the angle of one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:** `int` Angle of the specified joint, from 0 to 100.
+
+#### 16.7 `set_hand_gripper_angles(gripper_angles, speed, gripper_id=14)`
+
+- **Function:** Set the angles of all gripper joints.
+- **Parameters:**
+  - `gripper_angles(list)`: Six angle values, each from 0 to 100.
+  - `speed(int)`: Gripper speed from 1 to 100.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 16.8 `get_hand_gripper_angles(gripper_id=14)`
+
+- **Function:** Read the angles of all gripper joints.
+- **Parameters:**
+  - `gripper_id(int)` (optional): Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:** `list` Six joint angles, each from 0 to 100.
+
+#### 16.9 `set_hand_gripper_torque(joint_id, torque_value, gripper_id=14)`
+
+- **Function:** Set the torque of one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `torque_value(int)`: Gripper joint torque from 100 to 300.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 16.10 `get_hand_gripper_torque(joint_id, gripper_id=14)`
+
+- **Function:** Read the torque of one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:** `int` Torque of the specified joint, from 100 to 300.
+
+#### 16.11 `set_hand_gripper_calibrate(joint_id, gripper_id=14)`
+
+- **Function:** Calibrate the zero position of one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 16.12 `get_hand_gripper_status(gripper_id=14)`
+
+- **Function:** Read the gripper's grip status.
+- **Parameters:**
+  - `gripper_id(int)` (optional): Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Moving
+  - `1` — Stopped without gripping an object
+  - `2` — Stopped while gripping an object
+  - `3` — Gripped object dropped
+
+#### 16.13 `set_hand_gripper_enabled(flag, gripper_id=14)`
+
+- **Function:** Set the gripper enable state.
+- **Parameters:**
+  - `flag(int)`: Enable state: `0` or `1`.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 16.14 `set_hand_gripper_speed(joint_id, speed, gripper_id=14)`
+
+- **Function:** Set the speed of one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `speed(int)`: Gripper speed from 1 to 100.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 16.15 `get_hand_gripper_default_speed(joint_id, gripper_id=14)`
+
+- **Function:** Read the default speed of one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:** `int` Default speed of the specified joint, from 1 to 100.
+
+#### 16.16 `set_hand_gripper_p(joint_id, value, gripper_id=14)`
+
+- **Function:** Set the P value for one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `value(int)`: Parameter value from 0 to 254.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 16.17 `get_hand_gripper_p(joint_id, gripper_id=14)`
+
+- **Function:** Read the P value for one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:** `int` P value for the specified joint, from 0 to 254.
+
+#### 16.18 `set_hand_gripper_d(joint_id, value, gripper_id=14)`
+
+- **Function:** Set the D value for one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `value(int)`: Parameter value from 0 to 254.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 16.19 `get_hand_gripper_d(joint_id, gripper_id=14)`
+
+- **Function:** Read the D value for one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:** `int` D value for the specified joint, from 0 to 254.
+
+#### 16.20 `set_hand_gripper_i(joint_id, value, gripper_id=14)`
+
+- **Function:** Set the I value for one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `value(int)`: Parameter value from 0 to 254.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 16.21 `get_hand_gripper_i(joint_id, gripper_id=14)`
+
+- **Function:** Read the I value for one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:** `int` I value for the specified joint, from 0 to 254.
+
+#### 16.22 `set_hand_gripper_min_pressure(joint_id, value, gripper_id=14)`
+
+- **Function:** Set the minimum starting force for one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `value(int)`: Parameter value from 0 to 254.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 16.23 `get_hand_gripper_min_pressure(joint_id, gripper_id=14)`
+
+- **Function:** Read the minimum starting force for one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:** `int` Minimum starting force for the specified joint, from 0 to 254.
+
+#### 16.24 `set_hand_gripper_clockwise(joint_id, value, gripper_id=14)`
+
+- **Function:** Set the clockwise error tolerance for one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `value(int)`: Parameter value from 0 to 16.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 16.25 `get_hand_gripper_clockwise(joint_id, gripper_id=14)`
+
+- **Function:** Read the clockwise error tolerance for one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:** `int` Clockwise error tolerance for the specified joint, from 0 to 16.
+
+#### 16.26 `set_hand_gripper_counterclockwise(joint_id, value, gripper_id=14)`
+
+- **Function:** Set the counterclockwise error tolerance for one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `value(int)`: Parameter value from 0 to 16.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 16.27 `get_hand_gripper_counterclockwise(joint_id, gripper_id=14)`
+
+- **Function:** Read the counterclockwise error tolerance for one gripper joint.
+- **Parameters:**
+  - `joint_id(int)`: Gripper joint ID from 1 to 6.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:** `int` Counterclockwise error tolerance for the specified joint, from 0 to 16.
+
+#### 16.28 `set_hand_gripper_pinch_action(pinch_pose, rank_mode, idle_flag=False, gripper_id=14)`
+
+- **Function:** Set the coordinated gripper action and speed.
+- **Parameters:**
+  - `pinch_pose(int)`: Gripping action; see the table below.
+  - `rank_mode(int)`: Closing level, normally 0 to 5. For a three-finger grip, use 1 to 20.
+  - `idle_flag(bool)`: Idle-finger control. Defaults to `False`. Set to `True` to control the idle fingers freely.
+  - `gripper_id(int)`: Gripper ID from 1 to 254. Defaults to 14.
+
+| pinch_pose | Gripping action |
+| --- | --- |
+| 0 | Return all joints to zero |
+| 1 | Pinch with the index finger and thumb |
+| 2 | Pinch with the middle finger and thumb |
+| 3 | Pinch with the index and middle fingers |
+| 4 | Three-finger pinch |
+
+- **Returns:**
+  - `0` — Failure
+  - `1` — Success
+
+#### 16.29 `get_hand_gripper_type(gripper_id=14)`
+
+- **Function:** Read the device type (left or right hand).
+- **Parameters:**
+  - `gripper_id(int)` (optional): Gripper ID from 1 to 254. Defaults to 14.
+- **Returns:**
+  - `0` — Left hand
+  - `1` — Right hand
 
 ## MyCobot 320 Socket
 
-> Note:
-> raspberryPi version Only supports python3
-> The robotic arm that uses this class of premise has a server and has been turned on.
-
-Use TCP/IP to control the robotic arm
+Start the corresponding server before using `MyCobot320Socket` to control the arm over TCP/IP.
 
 ### 1. Client
 
@@ -1615,45 +1244,37 @@ mc.send_angles([0,0,0,0,0,0],20)
 
 ### 2. Server
 
-Server file is in the `demo folder`,For details, please check the [Server_320.py](../demo/Server_320.py) file in the demo folder
+Start `Server_320.py` as described in [TCP/IP](3_TCPIP.md).
 
-### 3. socket control
+### 3. Socket GPIO control
 
-> Note:
-> Most of the methods are the same as the class MyCobot320, only the new methods are listed here.
-
+These functions control pins on a GPIO-capable Socket server host.
 
 #### 3.1 `set_gpio_mode(mode)`
 
-- **function**: Set pin coding method.
-
-- **Parameters**
-
-  - `mode` (`str`) "BCM" or "BOARD".
+- **Function:** Set the GPIO pin numbering mode on the Socket server.
+- **Parameters:**
+  - `mode(str)`: `BCM` or `BOARD`.
 
 #### 3.2 `set_gpio_out(pin_no, mode)`
 
-- **function**: Set the pin as input or output.
-
-- **Parameters**
-
-  - `pin_no` (`int`) pin id.
-  - `mode` (`str`) "in" or "out"
+- **Function:** Set a GPIO pin as an input or output on the Socket server.
+- **Parameters:**
+  - `pin_no(int)`: GPIO pin number.
+  - `mode(str)`: `in` for input, `out` for output.
 
 #### 3.3 `set_gpio_output(pin_no, state)`
 
-- **function**: Set the pin to high or low level.
-
-- **Parameters**
-
-  - `pin_no` (`int`) pin id.
-  - `state` (`int`) 0 or 1
+- **Function:** Set the level of a GPIO output on the Socket server.
+- **Parameters:**
+  - `pin_no(int)`: GPIO pin number.
+  - `state(int)`: `0` for low, `1` for high.
 
 #### 3.4 `get_gpio_in(pin_no)`
 
-- **function**: Get pin level status.
-
-- **Parameters**
-
-  - `pin_no` (`int`) pin id.
-- **Return value:** `0` is low level `1` is high level
+- **Function:** Read the level of a GPIO input on the Socket server.
+- **Parameters:**
+  - `pin_no(int)`: GPIO pin number.
+- **Returns:**
+  - `0` — Low
+  - `1` — High

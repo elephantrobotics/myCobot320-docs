@@ -209,7 +209,7 @@ This part takes MyCobot 320 M5 as an example to introduce how to control a robot
 * Import  pymycobot  library for MyCobot320 :
 
 ```python
-from pymycobot.mycobot import MyCobot320
+from pymycobot.mycobot320 import MyCobot320
 ```
 
 > **Notice:**

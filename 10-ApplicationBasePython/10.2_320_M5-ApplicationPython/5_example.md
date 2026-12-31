@@ -210,7 +210,7 @@ mc.send_coords([0.0, -120.4, 500.3, -70.81, -22.17, -163.49], 50, 1)
 time.sleep(1.5)
 
 # Only change the x-coordinate of the head, setting the x-coordinate of the head to 100. Let it intelligently plan the route to move the head to the changed position at a speed of 70mm/s
-mc.send_coord(Coord.X.value, 100, 70)
+mc.send_coord(1, 100, 70)
 
 ```
 
@@ -387,7 +387,6 @@ while num > 0:
     num -= 1
 
 # Get the value of the gripper
-print("gripper value:", mc.get_gripper_value())
 ```
 
 <video id="my-video" class="video-js" controls preload="auto" width="100%"
